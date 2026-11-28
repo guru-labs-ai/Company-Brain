@@ -325,9 +325,11 @@ function render(d) {
   if (a && a.blog.posts.length) {
     const p = a.blog.posts[0];
     const tied = a.blog.posts.filter((x) => x.views === p.views).length;
-    tell.push(tied > 1
-      ? `${tied} blog posts were read, ${plural(p.views, 'view', 'views')} each at most, so no single post stands out yet.`
-      : `The most-read blog post was "${p.page.replace(/^Blog: /, '')}" with ${plural(p.views, 'view', 'views')}.`);
+    tell.push(tied === a.blog.posts.length && tied > 1
+      ? `${tied} blog posts each got ${plural(p.views, 'view', 'views')}, so no single post stands out yet.`
+      : tied > 1
+        ? `${tied} blog posts tie for most-read, with ${plural(p.views, 'view', 'views')} each.`
+        : `The most-read blog post was "${p.page.replace(/^Blog: /, '')}" with ${plural(p.views, 'view', 'views')}.`);
   }
   if (a) tell.push(a.ai.sessions ? `AI tools sent ${plural(a.ai.sessions, 'visit', 'visits')} this week, against ${nf(a.ai.previous)} the week before.` : 'No visits came from AI tools this week.');
   if (s) {
