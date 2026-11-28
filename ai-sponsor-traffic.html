@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>AI Sponsor · Search &amp; AI traffic</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<!--
+  Search & AI traffic, week by week. Matt, #ai-sponsor 27-28 Nov 2026: "add the
+  seo / aeo traffic data to the northstar so i can see what kinds of keywords
+  people are coming in from search queries and what posts etc they're reading",
+  then "centralize all that data also in the north star dash somewhere on the
+  left with the other modules ... i'd like to check that weekly".
+  Opened from the shortcut on ai-sponsor-northstar.html, like the newsletter page.
+
+  One live endpoint, /api/metrics/traffic (ai-sponsor-backend/server.js), with
+  three sources, each with its own state:
+    google     Search Console (gsc.js): searches and pages, totals only
+    analytics  GA4 read back (ga4data.js): visits, sources, AI tools, blog reads
+    signups    our own database: sign-ups by source and first page
+  A source that is not connected says so in words. Nothing on this page is ever
+  a made-up or placeholder number.
+-->
+<style>
+:root{
+  --blue:#0080D4; --blue-dark:#0068AC; --ink:#212529; --muted:#6B7280;
+  --bg:#F0F4F8; --card:#FFFFFF; --line:#E5E7EB; --gold:#B45309; --gold-bg:#FEF3C7;
+  --chart:#2a78d6; --good:#1A7A4A; --bad:#B42318; --none:#94A3B8; --ai:#7C3AED;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --ink:#F3F4F6; --muted:#9CA3AF; --bg:#0f1720; --card:#182230; --line:#26303e;
+    --gold:#fad98c; --gold-bg:#2a2415; --chart:#3987e5; --good:#2E9E62; --bad:#F97066; --none:#4B5563; --ai:#A78BFA;
+  }
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;padding:20px 16px 44px}
+.wrap{max-width:560px;margin:0 auto}
+.back{display:inline-block;font-size:13px;font-weight:600;color:var(--blue);text-decoration:none;margin:0 0 12px 2px}
+
+.hero{background:linear-gradient(160deg,var(--blue),var(--blue-dark));color:#fff;border-radius:22px;
+  padding:30px 22px 24px;text-align:center;box-shadow:0 8px 28px rgba(0,128,212,0.30);position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;top:-70px;right:-70px;width:200px;height:200px;border-radius:50%;background:rgba(255,255,255,0.08)}
+.hero .eyebrow{font-size:12px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;opacity:0.85}
+.hero .big{font-size:68px;font-weight:800;letter-spacing:-0.03em;line-height:1.05;margin:8px 0 2px;font-variant-numeric:tabular-nums}
+.hero .unit{font-size:16px;font-weight:600;opacity:0.95}
+.hero .meaning{font-size:13px;margin-top:10px;opacity:0.9;line-height:1.55;position:relative}
+.stamp{text-align:center;font-size:11.5px;color:var(--muted);margin:10px 0 18px;line-height:1.5}
+
+.fig{font-family:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums;letter-spacing:-0.02em}
+.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin-bottom:14px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:12px 14px;min-width:0}
+.tile .label{font-size:10.5px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.04em}
+.tile .value{font-size:22px;font-weight:750;margin-top:3px}
+.tile .value.off{font-size:13px;font-weight:600;color:var(--muted);font-family:'Inter',sans-serif;letter-spacing:0}
+.tile .note{display:block;font-size:10.5px;color:var(--muted);margin-top:3px;line-height:1.35}
+.up{color:var(--good);font-weight:700}.down{color:var(--bad);font-weight:700}
+
+.setup{background:var(--gold-bg);color:var(--gold);border-radius:13px;padding:12px 14px;font-size:12.5px;line-height:1.55;margin-bottom:14px}
+.setup b{font-weight:700}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 18px 14px;margin-bottom:14px;min-width:0}
+.card h2{font-size:14px;font-weight:700}
+.card .sub{font-size:11.5px;color:var(--muted);margin:2px 0 12px;line-height:1.45}
+.off-box{font-size:12.5px;color:var(--muted);background:var(--bg);border-radius:10px;padding:11px 12px;line-height:1.5}
+.err-box{font-size:12.5px;color:var(--bad);background:var(--bg);border-radius:10px;padding:11px 12px;line-height:1.5}
+
+table.t{width:100%;border-collapse:collapse;font-size:12.5px}
+table.t th{font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.05em;text-align:right;padding:0 0 7px}
+table.t th:first-child,table.t td:first-child{text-align:left}
+table.t td{padding:8px 0;border-top:1px solid var(--line);text-align:right;vertical-align:top;overflow-wrap:break-word}
+table.t td:first-child{padding-right:10px;font-weight:600}
+table.t td.n{font-family:'IBM Plex Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums}
+table.t td.n,table.t th:not(:first-child){width:1%;white-space:nowrap;padding-left:12px}
+@media (max-width:360px){table.t{font-size:12px}table.t td.n,table.t th:not(:first-child){padding-left:9px}.br{grid-template-columns:minmax(0,1fr) 42%}}
+table.t tr.cur td{background:color-mix(in srgb, var(--chart) 8%, transparent)}
+.scroll{overflow-x:auto}
+
+.br{display:grid;grid-template-columns:minmax(0,1fr) 46%;align-items:center;gap:10px;margin-bottom:8px}
+.br .k{font-size:12px;font-weight:600;overflow-wrap:break-word}
+.br .bar{display:grid;grid-template-columns:1fr 44px;align-items:center;gap:8px}
+.br .t{height:10px;background:var(--line);border-radius:99px;overflow:hidden}
+.br .t span{display:block;height:100%;border-radius:99px;background:var(--chart);min-width:2px}
+.br .t span.ai{background:var(--ai)}
+.br .v{font-size:12px;font-weight:600;text-align:right}
+.subhead{font-size:10.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.05em;margin:12px 0 8px}
+.subhead:first-child{margin-top:0}
+.key{font-size:11px;color:var(--muted);line-height:1.5;margin-top:8px}
+
+.tell li{font-size:12.5px;line-height:1.55;margin:0 0 7px 16px}
+.notes{font-size:11px;color:var(--muted);line-height:1.6;padding:2px 6px 0}
+.notes li{margin-left:15px;margin-bottom:4px}
+.state{text-align:center;padding:48px 12px;color:var(--muted);font-size:13.5px;line-height:1.7}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="ai-sponsor-northstar.html">&larr; North Star</a>
+
+  <div id="loading" class="state">Connecting to live data…<br>
+    <span style="font-size:11.5px">(up to ~1 min if the server is waking up)</span></div>
+
+  <div id="dash" style="display:none">
+    <div class="hero">
+      <div class="eyebrow">&#128270; AI Sponsor · Search &amp; AI traffic</div>
+      <div class="big fig" id="h-value">0</div>
+      <div class="unit" id="h-unit"></div>
+      <div class="meaning" id="h-meaning"></div>
+    </div>
+    <div class="stamp" id="stamp"></div>
+
+    <div class="tiles" id="tiles"></div>
+    <div class="setup" id="setup" style="display:none"></div>
+
+    <div class="card" id="card-tell" style="display:none">
+      <h2>What the numbers say</h2>
+      <div class="sub">Read straight off the figures below, nothing added</div>
+      <ul class="tell" id="tell"></ul>
+    </div>
+
+    <div class="card">
+      <h2>What people searched on Google</h2>
+      <div class="sub" id="g-sub">Searches that showed our site, from Google Search Console</div>
+      <div id="g-searches"></div>
+    </div>
+
+    <div class="card">
+      <h2>Pages Google sent people to</h2>
+      <div class="sub" id="gp-sub">Which of our pages came up in those searches</div>
+      <div id="g-pages"></div>
+    </div>
+
+    <div class="card">
+      <h2>Blog posts people read</h2>
+      <div class="sub" id="b-sub">Page views of each post, from Google Analytics</div>
+      <div id="blog"></div>
+    </div>
+
+    <div class="card">
+      <h2>Visits from AI tools</h2>
+      <div class="sub" id="ai-sub">People who clicked a link to us inside an AI answer</div>
+      <div id="ai"></div>
+    </div>
+
+    <div class="card">
+      <h2>Where all visits came from</h2>
+      <div class="sub" id="s-sub">Every source, this week, from Google Analytics</div>
+      <div id="sources"></div>
+    </div>
+
+    <div class="card">
+      <h2>Where sign-ups came from</h2>
+      <div class="sub" id="su-sub">From our own records: the people who actually signed up</div>
+      <div id="signups"></div>
+    </div>
+
+    <div class="card">
+      <h2>Week by week</h2>
+      <div class="sub">The last 8 weeks, newest at the bottom. Each row is 7 days.</div>
+      <div id="weeks"></div>
+    </div>
+
+    <ul class="notes">
+      <li><b>Google searches</b> come from Google Search Console. Google gives totals only, never what one person typed, leaves out searches very few people made, and finishes counting about 3 days late, so the Google week ends 3 days ago.</li>
+      <li><b>Shown</b> is how many times our site appeared in Google's results. <b>Clicks</b> is how many times someone clicked through.</li>
+      <li><b>Visits, blog reads and AI tools</b> come from Google Analytics. It only counts people who clicked Accept on the cookie banner, so the real numbers are higher than these.</li>
+      <li><b>AI tools</b> means a click on a link to us inside ChatGPT, Perplexity, Claude, Gemini, Copilot and similar. When an AI mentions us without a link, nobody can count it.</li>
+      <li><b>Sign-ups</b> come from our own database. Each person counts once; the team and test accounts are left out. "No source given" usually means a link opened from WhatsApp, a text or an email.</li>
+      <li>Site visits refresh every hour and Google search numbers every 6 hours. Weeks are rolling 7-day blocks, so the newest row always ends yesterday (Google: 3 days ago).</li>
+    </ul>
+  </div>
+</div>
+
+<script>
+const API = 'https://ai-sponsor-f7de.onrender.com/api/metrics/traffic';
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const nf = (n) => Number(n || 0).toLocaleString('en-US');
+const day = (iso) => new Date(iso + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+const span = (a, b) => `${day(a)} to ${day(b)}`;
+const plural = (n, one, many) => `${nf(n)} ${n === 1 ? one : many}`;
+
+function change(now, before) {
+  if (before == null) return '';
+  if (now === before) return `same as the week before (${nf(before)})`;
+  return `<span class="${now > before ? 'up' : 'down'}">${now > before ? 'up' : 'down'}</span> from ${nf(before)} the week before`;
+}
+function offBox(st, what) {
+  if (!st || st.state === 'ok') return '';
+  if (st.state === 'off') return `<div class="off-box">${esc(what)} not connected yet: ${esc(st.why || 'setup needed')}.</div>`;
+  return `<div class="err-box">Could not read ${esc(what.toLowerCase())} right now. Google said: ${esc(st.why || 'no reason given')}</div>`;
+}
+function bars(rows, key, val, cls) {
+  const max = Math.max(1, ...rows.map((r) => r[val] || 0));
+  return rows.map((r) => `<div class="br"><span class="k">${esc(r[key])}</span>
+    <span class="bar"><span class="t"><span class="${cls || ''}" style="width:${Math.round(((r[val] || 0) / max) * 100)}%"></span></span>
+    <span class="v fig">${nf(r[val])}</span></span></div>`).join('');
+}
+function table(head, rows, curIndex) {
+  return `<div class="scroll"><table class="t"><thead><tr>${head.map((h) => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>` +
+    rows.map((r, i) => `<tr${i === curIndex ? ' class="cur"' : ''}>${r.map((c, j) => `<td${j ? ' class="n"' : ''}>${c}</td>`).join('')}</tr>`).join('') +
+    '</tbody></table></div>';
+}
+function say(html) {
+  document.getElementById('dash').style.display = 'none';
+  const el = document.getElementById('loading');
+  el.style.display = 'block';
+  el.innerHTML = html;
+}
+
+function render(d) {
+  const st = d.status || {};
+  const g = st.google && st.google.state === 'ok' ? d.google : null;
+  const a = st.analytics && st.analytics.state === 'ok' ? d.analytics : null;
+  const s = st.signups && st.signups.state === 'ok' ? d.signups : null;
+
+  // ── Hero: visits when Analytics is connected, otherwise sign-ups ─────────────
+  if (a) {
+    document.getElementById('h-value').textContent = nf(a.sessions);
+    document.getElementById('h-unit').textContent = 'visits to the site this week';
+    document.getElementById('h-meaning').innerHTML = `${span(a.from, a.to)} · ${change(a.sessions, a.previous.sessions)}`;
+  } else if (s) {
+    document.getElementById('h-value').textContent = nf(s.signups);
+    document.getElementById('h-unit').textContent = s.signups === 1 ? 'sign-up this week' : 'sign-ups this week';
+    document.getElementById('h-meaning').innerHTML = `${span(s.from, s.to)} · ${change(s.signups, s.previous)}`;
+  } else {
+    document.getElementById('h-value').textContent = '·';
+    document.getElementById('h-unit').textContent = 'no source connected yet';
+  }
+  document.getElementById('stamp').textContent = 'Live · loaded ' +
+    new Date(d.generatedAt).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) +
+    ' · site visits refresh hourly, Google searches every 6 hours';
+
+  // ── Four tiles ────────────────────────────────────────────────────────────────
+  const tile = (label, value, note) => `<div class="tile"><div class="label">${label}</div>${value}${note ? `<span class="note">${note}</span>` : ''}</div>`;
+  const val = (n) => `<div class="value fig">${nf(n)}</div>`;
+  const off = (state) => `<div class="value off">${state && state.state === 'error' ? 'Error, see below' : 'Not connected yet'}</div>`;
+  document.getElementById('tiles').innerHTML = [
+    tile('Visits', a ? val(a.sessions) : off(st.analytics), a ? change(a.sessions, a.previous.sessions) : 'Google Analytics'),
+    tile('Clicks from Google', g ? val(g.clicks) : off(st.google), g ? `${span(g.from, g.to)} · ${change(g.clicks, g.previous.clicks)}` : 'Google Search Console'),
+    tile('From AI tools', a ? val(a.ai.sessions) : off(st.analytics), a ? change(a.ai.sessions, a.ai.previous) : 'ChatGPT, Perplexity, Claude…'),
+    tile('Sign-ups', s ? val(s.signups) : off(st.signups), s ? change(s.signups, s.previous) : 'our database'),
+  ].join('');
+
+  const gaps = [];
+  if (st.google && st.google.state === 'off') gaps.push('<b>Google searches</b>');
+  if (st.analytics && st.analytics.state === 'off') gaps.push('<b>site visits, blog reads and AI tools</b>');
+  if (gaps.length) {
+    const el = document.getElementById('setup');
+    el.style.display = 'block';
+    el.innerHTML = `${gaps.join(' and ')} switch on as soon as the Google read-only key is added to the server. Until then those parts say "not connected" instead of showing a zero.`;
+  }
+
+  // ── Google: searches and pages ──────────────────────────────────────────────
+  if (g) {
+    document.getElementById('g-sub').textContent = `${span(g.from, g.to)} · ${nf(g.impressions)} times shown, ${nf(g.clicks)} clicks` +
+      (g.position ? ` · average position ${g.position} (1 is the top)` : '');
+    document.getElementById('g-searches').innerHTML = g.topSearches.length
+      ? table(['Search', 'Clicks', 'Shown'], g.topSearches.map((r) => [esc(r.search), nf(r.clicks), nf(r.impressions)])) +
+        (g.history && g.history.length ? '<div class="subhead" style="margin-top:14px">Clicks from Google, week by week</div>' +
+          table(['Week', 'Clicks', 'Shown'], g.history.map((w) => [span(w.from, w.to), nf(w.clicks), nf(w.impressions)]), g.history.length - 1) : '')
+      : '<div class="off-box">No searches recorded for this week yet.</div>';
+    document.getElementById('gp-sub').textContent = `${span(g.from, g.to)} · from Google Search Console`;
+    document.getElementById('g-pages').innerHTML = g.topPages.length
+      ? table(['Page', 'Clicks', 'Shown'], g.topPages.map((r) => [esc(r.page), nf(r.clicks), nf(r.impressions)]))
+      : '<div class="off-box">No pages recorded for this week yet.</div>';
+  } else {
+    document.getElementById('g-searches').innerHTML = offBox(st.google, 'Google searches');
+    document.getElementById('g-pages').innerHTML = offBox(st.google, 'Google pages');
+  }
+
+  // ── Analytics: blog, AI tools, sources ──────────────────────────────────────
+  if (a) {
+    document.getElementById('b-sub').textContent = `${span(a.from, a.to)} · ${nf(a.blog.views)} blog page views, ${change(a.blog.views, a.blog.previous).replace(/<[^>]+>/g, '')}`;
+    document.getElementById('blog').innerHTML = a.blog.posts.length
+      ? table(['Post', 'Views', 'Readers'], a.blog.posts.map((p) => [esc(p.page.replace(/^Blog: /, '')), nf(p.views), nf(p.readers)]))
+      : '<div class="off-box">No blog post was read this week.</div>';
+    document.getElementById('ai-sub').innerHTML = `${span(a.from, a.to)} · ${plural(a.ai.sessions, 'visit', 'visits')}, ${change(a.ai.sessions, a.ai.previous)}`;
+    document.getElementById('ai').innerHTML = a.ai.tools.length
+      ? bars(a.ai.tools, 'tool', 'sessions', 'ai') + '<div class="key">When an AI mentions us without a link, it cannot be counted.</div>'
+      : '<div class="off-box">No visits from AI tools this week.</div>';
+    document.getElementById('s-sub').textContent = `${span(a.from, a.to)} · ${plural(a.sessions, 'visit', 'visits')} in total`;
+    document.getElementById('sources').innerHTML = (a.sources.length ? bars(a.sources, 'source', 'sessions') : '<div class="off-box">No visits recorded this week.</div>') +
+      (a.landing && a.landing.length ? '<div class="subhead" style="margin-top:14px">First page of the visit</div>' + bars(a.landing, 'page', 'sessions') : '');
+  } else {
+    document.getElementById('blog').innerHTML = offBox(st.analytics, 'Blog reads');
+    document.getElementById('ai').innerHTML = offBox(st.analytics, 'Visits from AI tools');
+    document.getElementById('sources').innerHTML = offBox(st.analytics, 'Site visits');
+  }
+
+  // ── Sign-ups: our own records ───────────────────────────────────────────────
+  if (s) {
+    document.getElementById('su-sub').innerHTML = `${span(s.from, s.to)} · ${plural(s.signups, 'sign-up', 'sign-ups')}, ${change(s.signups, s.previous)}`;
+    const rows = (o) => Object.entries(o || {}).map(([k, n]) => ({ k: k === 'Direct' ? 'No source given' : k === 'Unknown' ? 'No website visit' : k, n })).sort((x, y) => y.n - x.n);
+    const src = rows(s.bySource), pages = rows(s.byFirstPage);
+    document.getElementById('signups').innerHTML = s.signups
+      ? '<div class="subhead">How they found us</div>' + bars(src, 'k', 'n') +
+        (pages.length ? '<div class="subhead">First page they saw</div>' + bars(pages, 'k', 'n') : '')
+      : '<div class="off-box">Nobody signed up this week.</div>';
+  } else {
+    document.getElementById('signups').innerHTML = offBox(st.signups, 'Sign-ups');
+  }
+
+  // ── Week by week: visits, AI, blog (GA4) next to sign-ups (database) ────────
+  const weeks = (a && a.history) || (s && s.history) || [];
+  if (weeks.length) {
+    const su = new Map(((s && s.history) || []).map((w) => [w.to, w.signups]));
+    const head = ['Week'].concat(a ? ['Visits', 'From AI', 'Blog views'] : []).concat(s ? ['Sign-ups'] : []);
+    const body = weeks.map((w) => [span(w.from, w.to)]
+      .concat(a ? [nf(w.visits), nf(w.aiVisits), nf(w.blogViews)] : [])
+      .concat(s ? [su.has(w.to) ? nf(su.get(w.to)) : '·'] : []));
+    document.getElementById('weeks').innerHTML = table(head, body, weeks.length - 1) +
+      (!a ? '<div class="key">Visits, AI tools and blog views join this table once Google Analytics is connected.</div>' : '');
+  } else {
+    document.getElementById('weeks').innerHTML = '<div class="off-box">Nothing connected yet.</div>';
+  }
+
+  // ── What the numbers say ────────────────────────────────────────────────────
+  const tell = [];
+  if (g && g.topSearches.length) {
+    const t = g.topSearches[0];
+    tell.push(`The search that brought the most clicks from Google was "${t.search}" (${plural(t.clicks, 'click', 'clicks')}, shown ${nf(t.impressions)} times).`);
+  }
+  if (a && a.blog.posts.length) {
+    const p = a.blog.posts[0];
+    tell.push(`The most-read blog post was "${p.page.replace(/^Blog: /, '')}" with ${plural(p.views, 'view', 'views')}.`);
+  }
+  if (a) tell.push(a.ai.sessions ? `AI tools sent ${plural(a.ai.sessions, 'visit', 'visits')} this week, against ${nf(a.ai.previous)} the week before.` : 'No visits came from AI tools this week.');
+  if (s) {
+    const top = Object.entries(s.bySource || {}).sort((x, y) => y[1] - x[1])[0];
+    if (s.signups && top) {
+      const where = top[0] === 'Direct' ? 'came with no source given, usually a link opened from WhatsApp, a text or an email'
+        : top[0] === 'Unknown' ? 'started on WhatsApp without visiting the site'
+        : `came from ${top[0]}`;
+      tell.push(`${plural(s.signups, 'person', 'people')} signed up this week. The biggest group (${nf(top[1])}) ${where}.`);
+    }
+  }
+  if (tell.length) {
+    document.getElementById('card-tell').style.display = 'block';
+    document.getElementById('tell').innerHTML = tell.map((t) => `<li>${esc(t)}</li>`).join('');
+  }
+
+  document.getElementById('loading').style.display = 'none';
+  document.getElementById('dash').style.display = 'block';
+}
+
+function load() {
+  fetch(API, { cache: 'no-store' })
+    .then((r) => { if (r.status === 404) throw new Error('the server has not been updated with this page yet'); if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .then(render)
+    .catch((e) => say('Could not reach live data right now (' + esc(e.message) + ').<br>Try again in a minute.'));
+}
+load();
+</script>
+</body>
+</html>
