@@ -9,9 +9,11 @@ Jobs:
   morning  sync, then the deadline post (nothing is posted on a quiet day)
   monday   sync, then the Monday post with the week's numbers and any task carried 3+ weeks
 --today=YYYY-MM-DD acts as if it were that day (for testing).
-  friday   sync, then the short "Week in numbers" post (counts only, no per-person list)
+  friday   sync, then the Friday digest: what moved on each project first (from the board and the
+           Slack work items in slack-updates-data.json, summed up by Claude), the week in numbers after.
+           Without ANTHROPIC_API_KEY, or if Claude fails, it posts a plain list of what got done instead.
   auto     what the schedule runs every 15 minutes: sync, then whichever post is due now
-           (Mon 9:00 new week, Tue-Fri 9:00 deadlines, Fri 16:00 week in numbers, Matt's time).
+           (Mon 9:00 new week, Tue-Fri 9:00 deadlines, Fri 16:00 Friday digest, Matt's time).
            Each post goes out once; posted.json next to this file remembers which went out.
            --now=YYYY-MM-DDTHH:MM acts as if it were that moment (for testing).
   export   write team-timeline-data.json for Matt's timeline page (reads the board, changes nothing)
@@ -504,8 +506,114 @@ def morning(dry, monday=False, state=None):
     remember_blocked()
 
 
+# ---------------------------------------------------------------- Friday digest
+# Mariam, 30 Nov 2026: the Friday post should say "what moved on projects first", high level;
+# who did what and missing hours estimates come second. 23 Nov: no person-by-person list.
+# The Slack items come from scripts/slack-updates/read_slack.py (it reads the team's work
+# channels twice a day, plus Fri 15:07 so the digest has Friday's chat too).
+SLACK_ITEMS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "slack-updates-data.json")
+DASHBOARD_URL = "https://guru-labs-ai.github.io/Company-Brain/sprint-38-dashboard.html"
+DIGEST_MODEL = "claude-opus-5-5"
+DIGEST_SYSTEM = """You write the Friday digest for a small company's team channel in Slack. The founder reads it on his phone. It answers one question: what moved on each project this week.
+
+You get this week's facts: tasks finished, in progress and blocked on the team board, and work items read from the team's Slack chats.
+
+- headline: one sentence on the week as a whole.
+- projects: one entry per project where something real happened, the project with the most movement first.
+  - project: the project name as given in the facts.
+  - moved: one or two short sentences on what moved forward (finished, shipped, decided, clearly progressed). Outcomes, not activity.
+  - waiting: one short sentence on what is stuck and who or what it waits on, or an empty string if nothing is.
+
+Plain everyday English, no jargon, no hype, no emoji. Use a first name only where it helps say who moved something; never list who did what person by person. Use only the facts given, and say a thing once when the board and Slack both mention it. Leave out projects with nothing real."""
+DIGEST_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "headline": {"type": "string"},
+        "projects": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {"project": {"type": "string"}, "moved": {"type": "string"},
+                               "waiting": {"type": "string"}},
+                "required": ["project", "moved", "waiting"],
+                "additionalProperties": False,
+            },
+        },
+    },
+    "required": ["headline", "projects"],
+    "additionalProperties": False,
+}
+
+
+def slack_items(since):
+    """Work items read from the team's Slack chats on or after `since`. Private ones are left out."""
+    try:
+        with open(SLACK_ITEMS, encoding="utf-8") as f:
+            items = json.load(f).get("items", [])
+    except (OSError, ValueError):
+        print("no Slack items file, digest uses the board only")
+        return []
+    return [i for i in items if i.get("date", "") >= since.isoformat() and not i.get("private")]
+
+
+def esc(s):
+    """Text for a Slack message: &, < and > would otherwise be read as links or mentions."""
+    return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+
+
+def digest_facts(done, open_rows, items):
+    prod = lambda r: PRODUCT.get(r["product"]) or "No project set"
+    out = ["Team board, finished this week:"]
+    out += [f"- [{prod(r)}] {r['task']} (owner: {', '.join(names(r['owner'])) or 'nobody'})" for r in done] or ["- none"]
+    out.append("\nTeam board, in progress now:")
+    out += [f"- [{prod(r)}] {r['task']}" for r in open_rows if r["status"] == "doing"][:60] or ["- none"]
+    out.append("\nTeam board, blocked now:")
+    out += [f"- [{prod(r)}] {r['task']}: {blocked_reason(r)}" for r in open_rows if r["status"] == "blocked"] or ["- none"]
+    out.append("\nWork mentioned in the team's Slack chats this week (status: work item, person, date):")
+    out += [f"- [{i['product']}] {i['status']}: {i['item']} ({i['person']}, {i['date']})" for i in items][:150] or ["- none"]
+    return "\n".join(out)
+
+
+def claude_digest(facts):
+    """One Claude call; returns {"headline", "projects"} or raises."""
+    import anthropic  # installed by the workflow only on runs that may send the Friday post
+
+    client = anthropic.Anthropic()  # ANTHROPIC_API_KEY from the environment
+    resp = client.beta.messages.create(
+        model=DIGEST_MODEL,
+        max_tokens=8000,
+        betas=["server-side-fallback-2026-07-01"],
+        fallbacks="default",
+        system=DIGEST_SYSTEM,
+        output_config={"effort": "medium", "format": {"type": "json_schema", "schema": DIGEST_SCHEMA}},
+        messages=[{"role": "user", "content": facts}],
+    )
+    if resp.stop_reason in ("refusal", "max_tokens"):
+        raise RuntimeError(f"Claude stopped: {resp.stop_reason}")
+    u = resp.usage
+    print(f"Claude digest ({resp.model}): {u.input_tokens} in, {u.output_tokens} out, "
+          f"about ${u.input_tokens * 4e-6 + u.output_tokens * 20e-6:.4f}")
+    return json.loads(next(b.text for b in resp.content if b.type == "text"))
+
+
+def plain_digest(done, items):
+    """If Claude is not available: what got done, per project, a few each."""
+    by = {}
+    for r in done:
+        by.setdefault(PRODUCT.get(r["product"]) or "No project set", []).append(r["task"])
+    for i in items:
+        if i["status"] == "done":
+            by.setdefault(i["product"], []).append(i["item"])
+    lines = []
+    for p, things in sorted(by.items(), key=lambda x: -len(x[1])):
+        more = f" and {len(things) - 4} more" if len(things) > 4 else ""
+        lines.append(f"*{esc(p)}*: {esc('; '.join(things[:4]))}{more}")
+    return lines
+
+
 def friday(dry, state):
-    """Friday: a short summary in numbers. No list of who did what (Mariam, 23 Nov: too much as the team grows)."""
+    """Friday digest: what moved on each project first, then the week in numbers.
+    No person-by-person list (Mariam, 23 Nov: too much as the team grows)."""
     t = today_local()
     all_rows = [r for r in rows() if r["task"]]
     # Every Done task not counted yet, so a task finished after last Friday's post is never lost.
@@ -520,11 +628,38 @@ def friday(dry, state):
     to_do = len(open_rows) - doing - blocked
     monday = t - timedelta(days=t.weekday())
     added = sum(1 for r in all_rows if r["created"].astimezone(CANCUN).date() >= monday)
-    text = (f"*Week in numbers, {day(t)}*\n"
-            f":white_check_mark: {len(done)} done  ·  :hammer_and_wrench: {doing} in progress  ·  "
-            f":no_entry: {blocked} blocked  ·  :spiral_note_pad: {to_do} to do\n"
-            f"{added} new task{'s' if added != 1 else ''} added this week.  <{BOARD_URL}|Open the Team board>")
-    post(text, dry)
+    no_hours = sum(1 for r in open_rows if not r["hours"])
+    # Slack items since the day after last Friday's digest (so the weekend is not lost), else this Monday.
+    last = state.get("friday")
+    since = date.fromisoformat(last) + timedelta(days=1) if last and last < t.isoformat() else monday
+    items = slack_items(since)
+
+    parts = [f"*Friday digest, {day(t)}*"]
+    if not done and not items:
+        parts.append("A quiet week: nothing finished on the board or mentioned in the Slack work channels.")
+    else:
+        d = None
+        if os.environ.get("ANTHROPIC_API_KEY"):
+            try:
+                d = claude_digest(digest_facts(done, open_rows, items))
+            except Exception as e:  # the post still goes out, as a plain list
+                print(f"Claude digest failed ({type(e).__name__}: {e}); posting the plain list")
+        if d and d.get("projects"):
+            parts.append(esc(d["headline"]))
+            for p in d["projects"]:
+                parts.append(f"\n*{esc(p['project'])}*\n{esc(p['moved'])}"
+                             + (f"\n:no_entry: {esc(p['waiting'])}" if p["waiting"].strip() else ""))
+        else:
+            parts.append("What got done this week, by project:")
+            parts += plain_digest(done, items)
+    parts.append(f"\n*Week in numbers:* :white_check_mark: {len(done)} done  ·  :hammer_and_wrench: {doing} in progress  ·  "
+                 f":no_entry: {blocked} blocked  ·  :spiral_note_pad: {to_do} to do  ·  "
+                 f"{added} new task{'s' if added != 1 else ''} added")
+    if no_hours:
+        parts.append(f":stopwatch: {no_hours} open task{'s' if no_hours != 1 else ''} still "
+                     f"{'have' if no_hours != 1 else 'has'} no hours estimate.")
+    parts.append(f"<{BOARD_URL}|Open the Team board>  ·  <{DASHBOARD_URL}|This week's dashboard>")
+    post("\n".join(parts), dry)
     if not dry:  # mark them counted only after the post went out; forget tasks no longer on the board
         on_board = {r["id"] for r in all_rows}
         state["reported"] = sorted((reported & on_board) | {r["id"] for r in done})
@@ -549,7 +684,7 @@ def auto(dry):
     """Run by the schedule every 15 minutes. GitHub starts scheduled runs hours late or skips them,
     so instead of one run per post, every run checks whether a post is due and not yet sent.
     Posts (Matt's time): Mon 9:00-17:00 new week, Tue-Fri 9:00-17:00 deadlines (skipped if the
-    window passes, a deadline post in the evening is no use), Fri 16:00 to end of Sat week in numbers."""
+    window passes, a deadline post in the evening is no use), Fri 16:00 to end of Sat the Friday digest."""
     now = now_local()
     t, wd = now.date(), now.weekday()
     state = load_state()

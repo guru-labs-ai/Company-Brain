@@ -19,7 +19,7 @@ name: Team board bot
 on:
   schedule:
     # Every 15 minutes the "auto" job syncs the board and sends whichever post is due and not
-    # sent yet (Mon 9:00 new week, Tue-Fri 9:00 deadlines, Fri 16:00 week in numbers, Cancun time).
+    # sent yet (Mon 9:00 new week, Tue-Fri 9:00 deadlines, Fri 16:00 Friday digest, Cancun time).
     # Why not one cron per post: GitHub ran those 5 to 8 hours late or skipped them (Nov 2026).
     # scripts/team-board/posted.json remembers what went out, so nothing posts twice.
     - cron: "4,19,34,49 * * * *"
@@ -63,9 +63,35 @@ jobs:
           echo "dry=$dry" >> "$GITHUB_OUTPUT"
           echo "Running: $job $dry"
 
+      # The Friday digest's "what moved" part is written by Claude (friday() in the bot). The Claude
+      # SDK is installed only on runs that may send it, not on every 15-minute run.
+      - name: Is the Friday digest due?
+        id: fri
+        env:
+          JOB: ${{ steps.pick.outputs.job }}
+        run: |
+          dow=$(TZ=America/Cancun date +%u); hour=$(TZ=America/Cancun date +%-H); due=no
+          if [ "$JOB" = friday ]; then due=yes
+          elif [ "$JOB" = auto ] && { { [ "$dow" = 5 ] && [ "$hour" -ge 16 ]; } || [ "$dow" = 6 ]; }; then
+            fri=$(TZ=America/Cancun date -d "$((dow - 5)) days ago" +%F)
+            sent=$(python3 -c "import json; print(json.load(open('scripts/team-board/posted.json')).get('friday', ''))" 2>/dev/null || true)
+            if [ "$sent" != "$fri" ]; then due=yes; fi
+          fi
+          echo "due=$due" >> "$GITHUB_OUTPUT"; echo "Friday digest due: $due"
+
+      - uses: actions/setup-python@v5
+        if: steps.fri.outputs.due == 'yes'
+        with:
+          python-version: "3.12"
+
+      - name: Install the Claude SDK
+        if: steps.fri.outputs.due == 'yes'
+        run: python3 -m pip install --quiet "anthropic==2.14.0"
+
       - name: Run the bot
         env:
           TEAM_BOARD_TOKEN: ${{ secrets.TEAM_BOARD_TOKEN }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_TEAM_UPDATES_KEY }}
           PYTHONIOENCODING: utf-8
         run: python3 -I scripts/team-board/team_board_bot.py "${{ steps.pick.outputs.job }}" ${{ steps.pick.outputs.dry }}
 

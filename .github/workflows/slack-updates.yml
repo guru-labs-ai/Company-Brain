@@ -17,6 +17,7 @@ on:
   schedule:
     - cron: "7 11 * * *"   # 06:07 Cancun
     - cron: "7 23 * * *"   # 18:07 Cancun
+    - cron: "7 20 * * 5"   # Fri 15:07 Cancun, so the 16:00 Friday digest has Friday's chat too
   workflow_dispatch:
     inputs:
       dry:
