@@ -22,6 +22,8 @@ on:
     # sent yet (Mon 9:00 new week, Tue-Fri 9:00 deadlines, Fri 16:00 Friday digest, Cancun time).
     # Why not one cron per post: GitHub ran those 5 to 8 hours late or skipped them (Nov 2026).
     # scripts/team-board/posted.json remembers what went out, so nothing posts twice.
+    # GitHub then ran THIS schedule only 2 to 5 times a day too, so since 30 Nov clock.yml
+    # (started from outside every 15 minutes) starts the auto job whenever GitHub has not.
     - cron: "4,19,34,49 * * * *"
   workflow_dispatch:
     inputs:
@@ -47,7 +49,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
+      # The newest commit, not the one from when this run was queued: a run that waited behind
+      # another must see the posted.json that run saved, or it would send the same post again.
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
 
       - name: Pick the job
         id: pick

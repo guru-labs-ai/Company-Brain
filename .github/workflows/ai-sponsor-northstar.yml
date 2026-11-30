@@ -31,13 +31,55 @@ on:
     # 20:00 UTC Friday = 3pm for Matt (US Central), 10pm Europe.
     # His afternoon on purpose, since he is the one watching it.
     - cron: "0 20 * * 5"
-  workflow_dispatch: {}   # so it can be run by hand without waiting for Friday
+  workflow_dispatch:      # so it can be run by hand without waiting for Friday
+    inputs:
+      clock:
+        description: "Started by clock.yml: skip if this week's nudge already went out (leave unticked to post anyway)"
+        type: boolean
+        default: false
+
+concurrency:
+  group: ai-sponsor-northstar
+  cancel-in-progress: false
 
 jobs:
   post:
     runs-on: ubuntu-latest
+    permissions:
+      actions: read
     steps:
+      # Since 30 Nov clock.yml starts this job when GitHub skips Friday's slot, and GitHub's own
+      # run can still turn up hours later. Either way the nudge goes out once a week, not twice.
+      # A run started by hand (clock unticked) always posts.
+      - name: Already posted this week?
+        id: once
+        if: github.event_name == 'schedule' || inputs.clock
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.parse, urllib.request
+          from datetime import datetime, timedelta, timezone
+          now = datetime.now(timezone.utc)
+          slot = (now - timedelta(days=(now.weekday() - 4) % 7)).replace(hour=20, minute=0, second=0, microsecond=0)
+          if slot > now:
+              slot -= timedelta(days=7)
+          since = urllib.parse.quote(">=" + slot.strftime("%Y-%m-%dT%H:%M:%SZ"))
+          req = urllib.request.Request(
+              f"https://api.github.com/repos/{os.environ['REPO']}/actions/workflows/ai-sponsor-northstar.yml/runs?status=success&created={since}",
+              headers={"Authorization": "Bearer " + os.environ["GH_TOKEN"], "Accept": "application/vnd.github+json"})
+          runs = [r for r in json.load(urllib.request.urlopen(req, timeout=30))["workflow_runs"]
+                  if str(r["id"]) != os.environ["RUN_ID"]]
+          done = "yes" if runs else "no"
+          print(f"Already went out since {slot:%a %d %b %H:%M} UTC: {done}")
+          with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+              f.write(f"done={done}\n")
+          PY
+
       - name: Post the nudge to Slack
+        if: steps.once.outputs.done != 'yes'
         env:
           SLACK_BOT_TOKEN: ${{ secrets.SLACK_BOT_TOKEN }}
           # Moved from #ai-sponsor (C0B2BEYJBAN) on 2 Sep 2026. Matt: "lets run

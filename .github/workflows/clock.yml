@@ -1,0 +1,52 @@
+# The clock. GitHub's own timer starts our scheduled jobs hours late or not at all (Nov 2026:
+# the 15-minute Team board bot ran 2 to 5 times a day). So an outside timer starts this
+# workflow every 15 minutes, and it starts every job here whose time has come and that has not
+# run since. The why and the rules are at the top of scripts/clock/clock.py.
+#
+# The outside timer is cron-job.org (Mariam's account): every 15 minutes it sends
+#   POST https://api.github.com/repos/<this repo>/actions/workflows/clock.yml/dispatches
+#   body {"ref":"main"}
+# with a fine-grained GitHub token that can only start Actions in this one repo.
+# If that token expires or the timer stops, the schedule below keeps a backup clock going
+# (as late as GitHub makes it, but nothing is lost for good).
+#
+# The same two files (this one and scripts/clock/clock.py) are in both repos,
+# guru-labs-ai/Company-Brain and Mariamgvv/Clickup-live.
+
+name: Clock
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry:
+        description: "Only print what is due, start nothing"
+        type: boolean
+        default: false
+  schedule:
+    - cron: "11,41 * * * *"   # backup if the outside timer stops
+
+permissions:
+  actions: write
+  contents: read
+
+concurrency:
+  group: clock
+  cancel-in-progress: false
+
+jobs:
+  tick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            .github/workflows
+            scripts/clock
+
+      - name: Start whatever is due
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REF: ${{ github.ref_name }}
+          PYTHONIOENCODING: utf-8
+        run: python3 -I scripts/clock/clock.py ${{ inputs.dry && '--dry' || '' }}
