@@ -40,9 +40,11 @@ KEEP_DAYS = 35
 MAX_LOOKBACK_H = 72
 MODEL = "claude-opus-5-5"
 
-# Team work channels only. Left out on purpose: alert channels (member and money data),
-# lead channels (phone numbers), private pair channels, #ops-ambar (Matt's personal admin),
-# #meetings-fathom (call summaries). Change this list only with Mariam.
+# Team work channels. #realtime-alerts added on Mariam's ask (30 Nov 2026): its alert posts
+# come from bots and are skipped, so only what people write there is read. Left out on
+# purpose: the other alert channels, lead channels (phone numbers), private pair channels,
+# #ops-ambar (Matt's personal admin), #meetings-fathom (call summaries). Change this list
+# only with Mariam. The bot must be added to a channel (channel details > Agents & apps).
 CHANNELS = {
     "conscious-labs": "C0C56FCPSDS",
     "conscious-ai": "C07S9C4Q1N3",
@@ -55,6 +57,7 @@ CHANNELS = {
     "marketing-ciza": "C0BVBPGUDUL",
     "upwork-growth-lab": "C0BPJ79GMBQ",
     "team-board": "C0CH3MMN469",
+    "realtime-alerts": "C0CANT8BT17",
 }
 PRODUCTS = ["AI Sponsor", "QA Guru", "DRM", "Rekindle", "Rebuild", "Upwork OS", "Conscious Labs",
             "Company Brain", "Marketing", "Operations", "Other"]
