@@ -41,7 +41,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
+      # The newest commit, not the one from when this run was queued. Two runs (the clock's and
+      # GitHub's late one) queue one after another; the second must build on what the first saved,
+      # or its save clashes with it and the run fails (30 Nov 2026).
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
 
       - uses: actions/setup-python@v5
         with:
