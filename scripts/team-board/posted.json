@@ -1,5 +1,12 @@
 {
+ "blocked_seen": [
+  "Rec0CK7310LHH",
+  "Rec0CKD49SE5Q",
+  "Rec0CLGASK8BE",
+  "Rec0CMP0Z503F"
+ ],
  "friday": "2026-11-27",
+ "monday": "2026-11-30",
  "morning": "2026-11-26",
  "people": {
   "Rec0CJXU1MK55": {
