@@ -1,6 +1,6 @@
-"""Builds the 2-week sprint report, the monthly overview, the sprint live dashboard
-(the permanent ClickUp embed, sprint-38-dashboard.html) and the Guru master board
-(miro-master-board.html) from live ClickUp.
+"""Builds the 2-week report, the monthly overview, the this-week live dashboard
+(sprint-38-dashboard.html, kept under its old name because links point at it) and
+the Guru master board (miro-master-board.html) from the Slack Team board plus ClickUp.
 
 WHY THIS EXISTS. Both reports used to be written by a cloud routine (two-week) or
 by hand (monthly). The routine ran in a sandbox that cannot reach ClickUp and lost
@@ -8,18 +8,37 @@ its GitHub login, so from mid August it fired every Monday and delivered nothing
 and the monthly page sat on May 2026. Nobody was told. This script runs inside a
 GitHub Action instead, which has normal network access and its own push token.
 
-WHAT IT WRITES. Only facts counted from ClickUp at run time: sprint totals, status
-splits, per-product and per-person counts, what was finished, what is blocked.
-No hand-written commentary, because commentary is what went stale last time (the
-old page still named people who have left). If ClickUp cannot be read the script
-exits non-zero and leaves the old pages untouched, so a failure is loud, never a
-page full of zeros.
+WHERE THE NUMBERS COME FROM (since 30 Nov 2026). The team moved its task tracking
+to the Slack Team board in mid November, and ClickUp stopped being updated: on 30 Nov
+Sprint 69 held 322 tasks, about 300 of them moved in on 23 Nov and never touched
+again. Counting those as "active" made the pages say things that were not true. So:
+  - Open work (doing, to do, blocked) comes from the Team board, plus any ClickUp
+    task that was created in the last four weeks (real new tasks people still add there).
+  - Finished work counts from both: done on the Team board, or closed in ClickUp,
+    inside the weeks shown.
+  - Older open ClickUp tasks are left out, and the page says how many.
+When ClickUp is switched off, delete the CLICKUP_API_KEY secret and the same pages
+build from the Team board alone. A key that ClickUp refuses still fails loudly.
 
-The pages are public GitHub Pages, so task names are only listed for finished and
-blocked work, and anything tagged "matt" or mentioning a dollar amount is counted
-but never named.
+Weeks run Monday to Sunday on Matt's time zone (Cancun, UTC-5 all year), the same
+weeks the Team board bot uses. The 2-week report is last week plus this week; the
+monthly overview is the last four weeks including this one.
 
-Needs CLICKUP_API_KEY in the environment. Python standard library only.
+WHAT IT WRITES. Only facts counted at run time: totals, status splits, per-product
+and per-person counts, what was finished, what is blocked. No hand-written
+commentary, because commentary is what went stale last time. If a source cannot be
+read the script exits non-zero and leaves the old pages untouched, so a failure is
+loud, never a page full of zeros.
+
+The pages are public GitHub Pages, so task names are only listed for finished,
+in-progress and blocked work, and anything tagged "matt", mentioning money or
+personal admin, or sitting under Operations or no product is counted but never named.
+
+Team board data: team-timeline-data.json, written every 15 minutes by the Team board
+bot in guru-labs-ai/Company-Brain. Read from the checkout when it is there, otherwise
+from the published copy, so the Clickup-live repo builds the same pages.
+
+Python standard library only.
 """
 
 import datetime as dt
@@ -35,10 +54,11 @@ import urllib.request
 TEAM_ID = "90132046592"
 SPRINT_FOLDER_ID = "901310760791"  # "Active Weekly Sprints"
 OUT_DIR = sys.argv[1] if len(sys.argv) > 1 else "."
+BOARD_FILE = os.path.join(OUT_DIR, "team-timeline-data.json")
+BOARD_URL_PUBLISHED = "https://guru-labs-ai.github.io/Company-Brain/team-timeline-data.json"
+TZ = dt.timezone(dt.timedelta(hours=-5), "Cancun")
 
 KEY = os.environ.get("CLICKUP_API_KEY", "").strip()
-if not KEY:
-    sys.exit("CLICKUP_API_KEY is not set")
 
 # Tag (lower case) -> product. First match in this order wins, so a task tagged
 # both "drm" and "marketing" counts under DRM.
@@ -71,7 +91,15 @@ PRIVATE_TAGS = {"matt"}
 PRIVATE_WORDS = re.compile(r"\$|\bcard\b|inbox|password|1password|salary|refund|invoice|payment|seats?\b|"
                            r"subscription|bank|personal|email management", re.I)
 HIDE_GROUPS = {UNTAGGED, "Operations"}
+BOARD_STATUS = {"done": "done", "doing": "active", "to_do": "todo", "blocked": "blocked"}
+# One person marking this many ClickUp tasks done on one day is a catch-up, not that day's
+# work (14 Nov 2026: 38 closed in one go, 29 of them created before November). Those are
+# kept out of the done counts and named in a note instead.
+BULK_CLOSES = 10
+OPEN = ("active", "todo", "blocked", "hold")
 
+
+# ---------------------------------------------------------------- ClickUp
 
 def api(path, tries=4):
     url = "https://api.clickup.com/api/v2/" + path
@@ -82,7 +110,8 @@ def api(path, tries=4):
                 return json.load(r)
         except urllib.error.HTTPError as e:
             if e.code in (401, 403):
-                sys.exit(f"ClickUp refused the key ({e.code}). Rotate CLICKUP_API_KEY.")
+                sys.exit(f"ClickUp refused the key ({e.code}). Rotate CLICKUP_API_KEY, or delete the secret "
+                         "if ClickUp has been switched off (the reports then use the Team board alone).")
             if i == tries - 1:
                 raise
         except (urllib.error.URLError, TimeoutError):
@@ -97,10 +126,8 @@ def sprint_lists():
         for l in api(f"folder/{SPRINT_FOLDER_ID}/list?archived={archived}").get("lists", []):
             m = re.match(r"Sprint (\d+)", l["name"])
             if m and l.get("start_date") and l.get("due_date"):
-                lists.append({
-                    "id": l["id"], "num": int(m.group(1)), "name": l["name"],
-                    "start": int(l["start_date"]), "end": int(l["due_date"]),
-                })
+                lists.append({"id": l["id"], "num": int(m.group(1)),
+                              "start": int(l["start_date"]), "end": int(l["due_date"])})
     uniq = {l["id"]: l for l in lists}
     return sorted(uniq.values(), key=lambda l: l["start"])
 
@@ -116,7 +143,7 @@ def list_tasks(list_id):
         page += 1
 
 
-def bucket(task):
+def cu_bucket(task):
     s = task["status"]
     name, typ = s["status"].lower(), s.get("type")
     if typ in ("done", "closed"):
@@ -130,7 +157,7 @@ def bucket(task):
     return "active"  # in progress, in review and other custom working states
 
 
-def product(task):
+def cu_product(task):
     tags = [t["name"].lower() for t in task.get("tags", [])]
     for tag, prod in PRODUCT_TAGS:
         if tag in tags:
@@ -142,33 +169,136 @@ def product(task):
     return UNTAGGED
 
 
-def is_private(task):
+def local_day(ms):
+    return dt.datetime.fromtimestamp(int(ms) / 1000, TZ).date() if ms else None
+
+
+PRIORITY_RANK = {"urgent": 0, "high": 1, "normal": 2, "low": 3}
+
+
+def from_clickup(task, alias):
     tags = {t["name"].lower() for t in task.get("tags", [])}
-    return bool(tags & PRIVATE_TAGS) or bool(PRIVATE_WORDS.search(task["name"])) or product(task) in HIDE_GROUPS
+    prod = cu_product(task)
+    return {
+        "src": "ClickUp", "id": "cu-" + task["id"], "name": task["name"], "product": prod,
+        "bucket": cu_bucket(task),
+        "people": [alias(a.get("username") or a.get("email", "?")) for a in task.get("assignees", [])],
+        "done_day": local_day(task.get("date_done") or task.get("date_closed")),
+        "created_day": local_day(task.get("date_created")),
+        "due": local_day(task.get("due_date")),
+        "rank": PRIORITY_RANK.get(((task.get("priority") or {}).get("priority") or "normal"), 2),
+        "private": bool(tags & PRIVATE_TAGS) or bool(PRIVATE_WORDS.search(task["name"])) or prod in HIDE_GROUPS,
+        "week_of": None, "catchup": False,
+    }
 
 
-def people(task):
-    return [a.get("username") or a.get("email", "?") for a in task.get("assignees", [])]
+# ---------------------------------------------------------------- Team board
+
+def fix_text(s):
+    """Some rows arrive double-encoded (Matt's shows as Mattâ€™s). Undo that when it is clearly the case."""
+    if s and ("â€" in s or "Ã" in s):
+        try:
+            return s.encode("cp1252").decode("utf-8")
+        except (UnicodeEncodeError, UnicodeDecodeError):
+            return s
+    return s
 
 
-def fmt_day(ms):
-    return dt.datetime.fromtimestamp(ms / 1000, dt.timezone.utc).strftime("%b %-d") if os.name != "nt" \
-        else dt.datetime.fromtimestamp(ms / 1000, dt.timezone.utc).strftime("%b %#d")
+def load_board():
+    if os.path.exists(BOARD_FILE):
+        with open(BOARD_FILE, encoding="utf-8") as f:
+            data = json.load(f)
+        where = "checkout"
+    else:
+        for i in range(4):
+            try:
+                with urllib.request.urlopen(BOARD_URL_PUBLISHED, timeout=60) as r:
+                    data = json.load(r)
+                break
+            except (urllib.error.URLError, TimeoutError):
+                if i == 3:
+                    sys.exit("Could not read the Team board data; refusing to publish without it")
+                time.sleep(5 * (i + 1))
+        where = "published copy"
+    tasks = data.get("tasks")
+    if not tasks:
+        sys.exit("The Team board data has no tasks; refusing to publish an empty report")
+    print(f"Team board: {len(tasks)} tasks from the {where}, last changed {data.get('updated')}")
+    return data
+
+
+def day(s):
+    return dt.date.fromisoformat(s) if s else None
+
+
+def from_board(t):
+    name = fix_text(t.get("task") or "")
+    prod = t.get("product") or UNTAGGED
+    return {
+        "src": "Team board", "id": "tb-" + t["id"], "name": name, "product": prod,
+        "bucket": BOARD_STATUS.get(t.get("status") or "to_do", "todo"),
+        "people": [fix_text(p) for p in (t.get("owner") or [])],
+        "done_day": day(t.get("done_on")), "created_day": day(t.get("created")), "due": day(t.get("due")),
+        "rank": 0 if t.get("urgent") else 2,
+        "private": bool(PRIVATE_WORDS.search(name)) or prod in HIDE_GROUPS,
+        "week_of": day(t.get("week_of")), "catchup": False,
+    }
+
+
+def make_alias(board_people):
+    """ClickUp says 'Muhammad Mubashir', the board says 'Mubashir'. Count them as one person."""
+    known = {p.lower(): p for p in board_people}
+
+    def alias(n):
+        low = n.lower()
+        if low in known:
+            return known[low]
+        words = low.split()
+        for k, p in known.items():
+            if " " not in k and k in words:
+                return p
+        return n
+    return alias
+
+
+# ---------------------------------------------------------------- helpers
+
+def monday_of(d):
+    return d - dt.timedelta(days=d.weekday())
+
+
+def fmt_day(d):
+    return f"{d.strftime('%b')} {d.day}"
 
 
 def esc(s):
     return html.escape(str(s), quote=True)
 
 
-def summarise(sprint, tasks):
-    counts = {"done": 0, "active": 0, "todo": 0, "blocked": 0, "hold": 0}
+def in_range(d, start, end):
+    return d is not None and start <= d <= end
+
+
+def done_in(tasks, start, end):
+    return [t for t in tasks if t["bucket"] == "done" and not t["catchup"] and in_range(t["done_day"], start, end)]
+
+
+def catchup_note(tasks, start, end):
+    days = {}
     for t in tasks:
-        counts[bucket(t)] += 1
-    total = len(tasks)
-    return {
-        **sprint, "tasks": tasks, "counts": counts, "total": total,
-        "pct": round(100 * counts["done"] / total) if total else 0,
-    }
+        if t["catchup"] and in_range(t["done_day"], start, end):
+            days.setdefault(t["done_day"], []).append(t)
+    out = []
+    for d, ts in sorted(days.items()):
+        older = sum(1 for t in ts if t["created_day"] and t["created_day"] < d.replace(day=1))
+        out.append(f"On {fmt_day(d)}, {len(ts)} ClickUp tasks were marked done in one go"
+                   + (f" ({older} of them created before {d.strftime('%B')})" if older else "")
+                   + ", so they are not counted as work done in these weeks.")
+    return " ".join(out)
+
+
+def people_of(t):
+    return t["people"] or ["Unassigned"]
 
 
 # ---------------------------------------------------------------- page parts
@@ -199,7 +329,7 @@ ul.items{margin:0;padding-left:18px}ul.items li{margin:3px 0}.who{color:var(--mu
 """
 
 
-def page(title, subtitle, body, generated):
+def page(title, subtitle, body, generated, sources, note_extra):
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -207,9 +337,9 @@ def page(title, subtitle, body, generated):
 <title>{esc(title)}</title><style>{CSS}</style></head>
 <body><div class="wrap">
 <header><h1>{esc(title)}</h1>
-<div class="sub">{subtitle} · <span class="live">Updated {generated.strftime('%d %b %Y, %H:%M')} UTC</span> from live ClickUp</div></header>
+<div class="sub">{subtitle} · <span class="live">Updated {generated.strftime('%d %b %Y, %H:%M')} UTC</span> from {sources}</div></header>
 {body}
-<p class="note">Built automatically every day from ClickUp sprint lists. Done means a done or closed status. Active means in progress or in review. Task names are shown only for finished and blocked work; private items are counted but not named. If this date is more than a day old, the update has failed and Mariam gets a Slack alert.</p>
+<p class="note">Built automatically three times a day. {note_extra}Weeks run Monday to Sunday, Cancun time. Task names are shown only for finished, in-progress and blocked work; private items are counted but not named. If this date is more than a day old, the update has failed and Mariam gets a Slack alert.</p>
 </div></body></html>
 """
 
@@ -219,58 +349,75 @@ def kpi_row(items):
         f'<div class="kpi"><b class="{c}">{v}</b><span>{esc(l)}</span></div>' for v, l, c in items) + "</div>"
 
 
-def sprint_card(s, now_ms):
-    state = "In progress" if s["start"] <= now_ms <= s["end"] else ("Closed" if s["end"] < now_ms else "Upcoming")
-    c = s["counts"]
-    label = "done so far" if state == "In progress" else "done"
-    return f"""<div class="panel"><h2>Sprint {s['num']} <span class="note">{fmt_day(s['start'])} to {fmt_day(s['end'])} · {state}</span></h2>
-<div class="bar"><i style="width:{s['pct']}%"></i></div>
-<div class="meta"><span>{s['total']} tasks</span><span class="g">{s['pct']}% {label}</span></div>
-<div class="chips"><span class="chip g">{c['done']} done</span><span class="chip y">{c['active']} active</span>
-<span class="chip">{c['todo']} to do</span><span class="chip r">{c['blocked']} blocked</span><span class="chip">{c['hold']} on hold</span></div></div>"""
+def week_card(week, tasks, open_now, today, use_clickup):
+    end = week + dt.timedelta(days=6)
+    current = week <= today <= end
+    done = done_in(tasks, week, end)
+    new = [t for t in tasks if in_range(t["created_day"], week, end)]
+    chips = [f'<span class="chip g">{len(done)} done</span>', f'<span class="chip b">{len(new)} new</span>']
+    if use_clickup:
+        board_done = sum(1 for t in done if t["src"] == "Team board")
+        chips.append(f'<span class="chip">{board_done} on Team board · {len(done) - board_done} in ClickUp</span>')
+    if current:
+        planned = [t for t in open_now if t["src"] == "Team board" and t["week_of"] == week]
+        total = len(done) + len(planned)
+        pct = round(100 * len(done) / total) if total else 0
+        bar = (f'<div class="bar"><i style="width:{pct}%"></i></div>'
+               f'<div class="meta"><span>{len(planned)} still open for this week</span><span class="g">{pct}% of this week done so far</span></div>')
+        state = "This week"
+    else:
+        bar = ""
+        state = "Closed"
+    return (f'<div class="panel"><h2>Week of {fmt_day(week)} <span class="note">{fmt_day(week)} to {fmt_day(end)} · {state}</span></h2>'
+            f'{bar}<div class="chips">{"".join(chips)}</div></div>')
 
 
-def product_table(tasks):
+def product_table(done, open_now):
     rows = {}
-    for t in tasks:
-        r = rows.setdefault(product(t), {"done": 0, "active": 0, "todo": 0, "blocked": 0, "hold": 0})
-        r[bucket(t)] += 1
+    for t in done + open_now:
+        r = rows.setdefault(t["product"], {"done": 0, "active": 0, "todo": 0, "blocked": 0, "hold": 0})
+        r[t["bucket"]] += 1
     order = sorted(rows.items(), key=lambda kv: -sum(kv[1].values()))
     body = "".join(
         f"<tr><td>{esc(p)}</td><td class='g'>{r['done']}</td><td class='y'>{r['active']}</td><td>{r['todo']}</td>"
-        f"<td class='r'>{r['blocked'] + r['hold']}</td><td>{sum(r.values())}</td></tr>" for p, r in order)
+        f"<td class='r'>{r['blocked'] + r['hold']}</td></tr>" for p, r in order)
+    if not body:
+        return '<div class="panel"><h2>By product</h2><p class="note">Nothing yet.</p></div>'
     return ('<div class="panel"><h2>By product</h2><div class="scroll"><table><tr><th>Product</th><th>Done</th>'
-            '<th>Active</th><th>To do</th><th>Blocked / hold</th><th>Total</th></tr>' + body + "</table></div></div>")
+            '<th>Doing</th><th>To do</th><th>Blocked</th></tr>' + body + "</table></div></div>")
 
 
-def people_table(tasks):
+def people_table(done, open_now):
     rows = {}
-    for t in tasks:
-        for p in people(t) or ["Unassigned"]:
+    for t in done + open_now:
+        for p in people_of(t):
             r = rows.setdefault(p, {"done": 0, "open": 0})
-            r["done" if bucket(t) == "done" else "open"] += 1
+            r["done" if t["bucket"] == "done" else "open"] += 1
     order = sorted(rows.items(), key=lambda kv: (-kv[1]["done"], -kv[1]["open"]))
     body = "".join(f"<tr><td>{esc(p)}</td><td class='g'>{r['done']}</td><td>{r['open']}</td></tr>" for p, r in order)
     return ('<div class="panel"><h2>By person</h2><div class="scroll"><table><tr><th>Person</th><th>Done</th>'
             '<th>Still open</th></tr>' + body + "</table></div></div>")
 
 
-def item_list(title, tasks, limit_per_product=12):
-    groups = {}
-    hidden = 0
+def item_list(title, tasks, limit_per_product=12, dated=False):
+    groups, hidden = {}, 0
     for t in tasks:
-        if is_private(t):
+        if t["private"]:
             hidden += 1
             continue
-        groups.setdefault(product(t), []).append(t)
+        groups.setdefault(t["product"], []).append(t)
     if not groups and not hidden:
         return f'<div class="panel"><h2>{esc(title)}</h2><p class="note">None.</p></div>'
     out = [f'<div class="panel"><h2>{esc(title)}</h2>']
     for prod_name, items in sorted(groups.items(), key=lambda kv: -len(kv[1])):
+        if dated:
+            items = sorted(items, key=lambda t: t["done_day"] or dt.date.min, reverse=True)
         out.append(f'<div class="prod">{esc(prod_name)} <span class="note">({len(items)})</span></div><ul class="items">')
         for t in items[:limit_per_product]:
-            who = ", ".join(people(t))
-            out.append(f'<li>{esc(t["name"])}' + (f' <span class="who">· {esc(who)}</span>' if who else "") + "</li>")
+            bits = [", ".join(t["people"])] if t["people"] else []
+            if dated and t["done_day"]:
+                bits.append(fmt_day(t["done_day"]))
+            out.append(f'<li>{esc(t["name"])}' + (f' <span class="who">· {esc(" · ".join(bits))}</span>' if bits else "") + "</li>")
         if len(items) > limit_per_product:
             out.append(f'<li class="note">and {len(items) - limit_per_product} more</li>')
         out.append("</ul>")
@@ -280,146 +427,188 @@ def item_list(title, tasks, limit_per_product=12):
     return "".join(out)
 
 
-PRIORITY_RANK = {"urgent": 0, "high": 1, "normal": 2, "low": 3}
-
-
-def done_at(task):
-    return int(task.get("date_done") or task.get("date_closed") or 0)
-
-
-def master_board(month_tasks, sprint_tasks):
-    """One column per product: what finished recently (dated), what is in motion, what is next."""
+def master_board(done, open_now):
+    """One card per product: what finished recently (dated), what is in motion, what is next."""
     by_prod = {}
-    for t in month_tasks:
-        by_prod.setdefault(product(t), []).append(t)
+    for t in done + open_now:
+        by_prod.setdefault(t["product"], []).append(t)
     cards = []
     order = sorted((p for p in by_prod if p not in HIDE_GROUPS), key=lambda p: -len(by_prod[p]))
     for p in order:
-        ts = [t for t in by_prod[p] if not is_private(t)]
-        done = sorted((t for t in ts if bucket(t) == "done"), key=done_at, reverse=True)[:5]
-        now_ = [t for t in ts if bucket(t) == "active"][:5]
-        nxt = sorted((t for t in ts if bucket(t) == "todo"),
-                     key=lambda t: PRIORITY_RANK.get(((t.get("priority") or {}).get("priority") or "normal"), 2))[:4]
-        stuck = [t for t in ts if bucket(t) in ("blocked", "hold")][:3]
+        ts = [t for t in by_prod[p] if not t["private"]]
+        fin = sorted((t for t in ts if t["bucket"] == "done"), key=lambda t: t["done_day"] or dt.date.min, reverse=True)[:5]
+        now_ = [t for t in ts if t["bucket"] == "active"][:5]
+        stuck = [t for t in ts if t["bucket"] in ("blocked", "hold")][:3]
+        nxt = sorted((t for t in ts if t["bucket"] == "todo"), key=lambda t: (t["rank"], t["due"] or dt.date.max))[:4]
 
         def rows(items, label, cls, dated=False):
             if not items:
                 return ""
-            li = "".join(
-                f"<li>{esc(t['name'])}" + (f" <span class='who'>· {fmt_day(done_at(t))}</span>" if dated and done_at(t) else "")
-                + "</li>" for t in items)
+            li = "".join(f"<li>{esc(t['name'])}" + (f" <span class='who'>· {fmt_day(t['done_day'])}</span>"
+                         if dated and t["done_day"] else "") + "</li>" for t in items)
             return f'<div class="prod {cls}">{label}</div><ul class="items">{li}</ul>'
 
-        body = (rows(done, "✓ Finished recently", "g", dated=True) + rows(now_, "● Happening now", "y")
-                + rows(stuck, "■ Blocked or on hold", "r") + rows(nxt, "→ Next up", "b"))
+        body = (rows(fin, "✓ Finished recently", "g", dated=True) + rows(now_, "● Happening now", "y")
+                + rows(stuck, "■ Blocked", "r") + rows(nxt, "→ Next up", "b"))
         if not body:
-            body = '<p class="note">Nothing open or finished this month.</p>'
-        counts = {k: sum(1 for t in by_prod[p] if bucket(t) == k) for k in ("done", "active", "todo")}
+            body = '<p class="note">Nothing open or finished in these weeks.</p>'
+        counts = {k: sum(1 for t in by_prod[p] if t["bucket"] == k) for k in ("done", "active", "todo")}
         cards.append(f'<div class="panel"><h2>{esc(p)}</h2><div class="chips"><span class="chip g">{counts["done"]} done</span>'
-                     f'<span class="chip y">{counts["active"]} active</span><span class="chip">{counts["todo"]} to do</span></div>{body}</div>')
+                     f'<span class="chip y">{counts["active"]} doing</span><span class="chip">{counts["todo"]} to do</span></div>{body}</div>')
     hidden = sum(len(by_prod[p]) for p in by_prod if p in HIDE_GROUPS)
-    note = (f'<p class="note">{hidden} admin or untagged tasks are not shown here. Tag tasks with their product in ClickUp '
+    note = (f'<p class="note">{hidden} admin or untagged tasks are not shown here. Give tasks a product on the Team board '
             f'and they appear on the right card.</p>') if hidden else ""
     return '<div class="sprints">' + "".join(cards) + "</div>" + note
 
 
-def dedupe(tasks):
-    seen, out = set(), []
-    for t in tasks:
-        if t["id"] not in seen:
-            seen.add(t["id"])
-            out.append(t)
-    return out
-
+# ---------------------------------------------------------------- build
 
 def build():
     now = dt.datetime.now(dt.timezone.utc)
-    now_ms = int(now.timestamp() * 1000)
-    sprints = sprint_lists()
-    if not sprints:
-        sys.exit("No sprint lists found in ClickUp")
-    started = [s for s in sprints if s["start"] <= now_ms]
-    current = started[-1] if started else sprints[0]
-    idx = sprints.index(current)
+    today = now.astimezone(TZ).date()
+    this_week = monday_of(today)
+    weeks2 = [this_week - dt.timedelta(days=7), this_week]
+    weeksm = [this_week - dt.timedelta(days=7 * k) for k in (3, 2, 1, 0)]
+    end = this_week + dt.timedelta(days=6)
+    start2, startm = weeks2[0], weeksm[0]
 
-    two = [summarise(s, list_tasks(s["id"])) for s in sprints[max(0, idx - 1): idx + 1]]
-    month = [summarise(s, list_tasks(s["id"])) for s in sprints[max(0, idx - 3): idx + 1]]
-    if sum(s["total"] for s in two) == 0:
-        sys.exit("ClickUp returned zero tasks for the current sprints; refusing to publish an empty report")
+    board = load_board()
+    board_tasks = [from_board(t) for t in board["tasks"]]
+    alias = make_alias({p for t in board_tasks for p in t["people"]})
+
+    use_clickup = bool(KEY)
+    cu_tasks, cu_left_out = [], 0
+    if use_clickup:
+        seen = set()
+        for s in sprint_lists():
+            s_end = local_day(s["end"])
+            if s_end and s_end < startm:
+                continue  # sprint ended before the month window
+            for raw in list_tasks(s["id"]):
+                if raw["id"] in seen:
+                    continue
+                seen.add(raw["id"])
+                t = from_clickup(raw, alias)
+                fresh = in_range(t["created_day"], startm, end)
+                finished = t["bucket"] == "done" and in_range(t["done_day"], startm, end)
+                if fresh or finished:
+                    cu_tasks.append(t)
+                elif t["bucket"] in OPEN:
+                    cu_left_out += 1
+        per = {}
+        for t in cu_tasks:
+            if t["bucket"] == "done" and t["done_day"]:
+                for p in t["people"]:
+                    per[(t["done_day"], p)] = per.get((t["done_day"], p), 0) + 1
+        bulk = {k for k, n in per.items() if n >= BULK_CLOSES}
+        for t in cu_tasks:
+            t["catchup"] = t["bucket"] == "done" and any((t["done_day"], p) in bulk for p in t["people"])
+        print(f"ClickUp: {len(cu_tasks)} tasks created or finished in the last four weeks, {cu_left_out} older open tasks "
+              f"left out, {sum(t['catchup'] for t in cu_tasks)} catch-up closes not counted as done")
+
+    tasks = board_tasks + cu_tasks
+    open_now = [t for t in tasks if t["bucket"] in OPEN]
+    if use_clickup:
+        sources = "the Slack Team board and ClickUp"
+        note = ("Open work comes from the Slack Team board, plus ClickUp tasks created in the last four weeks. "
+                "Finished work counts both: done on the Team board or closed in ClickUp inside these weeks. "
+                + (f"{cu_left_out} older open ClickUp tasks are left out because they are no longer updated. " if cu_left_out else ""))
+    else:
+        sources = "the Slack Team board"
+        note = "Everything comes from the Slack Team board. "
+
+    def who_count(done):
+        return len({p for t in done + open_now for p in t["people"]})
 
     # ---------- 2-week report
-    tasks2 = dedupe([t for s in two for t in s["tasks"]])
-    cur = two[-1]
-    done2 = [t for t in tasks2 if bucket(t) == "done"]
-    blocked2 = [t for t in tasks2 if bucket(t) in ("blocked", "hold")]
-    contributors = {p for t in tasks2 for p in people(t)}
-    span = f"Sprint {two[0]['num']}" + (f" + Sprint {two[-1]['num']}" if len(two) > 1 else "") + \
-        f" · {fmt_day(two[0]['start'])} to {fmt_day(two[-1]['end'])}, {dt.datetime.fromtimestamp(two[-1]['end'] / 1000, dt.timezone.utc).year}"
+    done2 = done_in(tasks, start2, end)
+    new2 = [t for t in tasks if in_range(t["created_day"], start2, end)]
+    blocked = [t for t in open_now if t["bucket"] in ("blocked", "hold")]
+    span2 = f"Weeks of {fmt_day(weeks2[0])} and {fmt_day(weeks2[1])} · {fmt_day(start2)} to {fmt_day(end)}, {end.year}"
     body2 = "".join([
         kpi_row([
-            (len(tasks2), "Tasks tracked", "v"), (len(done2), "Done", "g"),
-            (sum(1 for t in tasks2 if bucket(t) == "active"), "Active", "y"),
-            (f"{cur['pct']}%", f"Sprint {cur['num']} done so far", "b"),
-            (len(contributors), "People with tasks", "v"), (len(blocked2), "Blocked or on hold", "r"),
+            (len(done2), "Done in these two weeks", "g"),
+            (sum(1 for t in open_now if t["bucket"] == "active"), "Doing now", "y"),
+            (sum(1 for t in open_now if t["bucket"] == "todo"), "To do", "v"),
+            (len(blocked), "Blocked", "r"),
+            (len(new2), "New tasks added", "b"),
+            (who_count(done2), "People with tasks", "v"),
         ]),
-        '<div class="sprints">' + "".join(sprint_card(s, now_ms) for s in two) + "</div>",
-        product_table(tasks2),
-        item_list("Finished in these two sprints", done2),
-        item_list("Blocked or on hold", blocked2),
-        people_table(tasks2),
+        '<div class="sprints">' + "".join(week_card(w, tasks, open_now, today, use_clickup) for w in weeks2) + "</div>",
+        product_table(done2, open_now),
+        item_list("Finished in these two weeks", done2, dated=True),
+        item_list("Blocked", blocked),
+        people_table(done2, open_now),
     ])
-    write("two-week-report.html", page("Guru Labs, 2-Week Sprint Report", esc(span) + " · For Matt", body2, now))
+    write("two-week-report.html", page("Guru Labs, 2-Week Sprint Report", esc(span2) + " · For Matt", body2, now, sources,
+                                       note + with_space(catchup_note(tasks, start2, end))))
 
     # ---------- monthly overview
-    tasksm = dedupe([t for s in month for t in s["tasks"]])
-    donem = [t for t in tasksm if bucket(t) == "done"]
-    trend = "".join(
-        f"<tr><td>Sprint {s['num']} <span class='note'>{fmt_day(s['start'])} to {fmt_day(s['end'])}</span></td>"
-        f"<td>{s['total']}</td><td class='g'>{s['counts']['done']}</td><td class='y'>{s['counts']['active']}</td>"
-        f"<td class='r'>{s['counts']['blocked'] + s['counts']['hold']}</td><td>{s['pct']}%</td></tr>" for s in month)
-    created_in_window = sum(1 for t in tasksm if int(t.get("date_created") or 0) >= month[0]["start"])
-    spanm = f"Sprints {month[0]['num']} to {month[-1]['num']} · {fmt_day(month[0]['start'])} to {fmt_day(month[-1]['end'])}"
+    donem = done_in(tasks, startm, end)
+    newm = [t for t in tasks if in_range(t["created_day"], startm, end)]
+    trend = ""
+    for w in weeksm:
+        we = w + dt.timedelta(days=6)
+        d = done_in(tasks, w, we)
+        b = sum(1 for t in d if t["src"] == "Team board")
+        n = sum(1 for t in tasks if in_range(t["created_day"], w, we))
+        cu_cell = f"<td>{len(d) - b}</td>" if use_clickup else ""
+        cu_skip = sum(1 for t in tasks if t["catchup"] and in_range(t["done_day"], w, we))
+        skip_note = f" <span class='note'>(+{cu_skip} catch-up, not counted)</span>" if cu_skip else ""
+        trend += (f"<tr><td>Week of {fmt_day(w)} <span class='note'>{fmt_day(w)} to {fmt_day(we)}</span>{skip_note}</td>"
+                  f"<td class='g'>{len(d)}</td><td>{b}</td>{cu_cell}<td class='b'>{n}</td></tr>")
+    cu_head = "<th>In ClickUp</th>" if use_clickup else ""
+    spanm = f"Weeks of {fmt_day(weeksm[0])} to {fmt_day(weeksm[-1])} · {fmt_day(startm)} to {fmt_day(end)}, {end.year}"
     bodym = "".join([
         kpi_row([
-            (len(tasksm), "Tasks across the month", "v"), (len(donem), "Done", "g"),
-            (created_in_window, "Created this month", "b"),
-            (sum(1 for t in tasksm if bucket(t) in ("blocked", "hold")), "Blocked or on hold", "r"),
-            (len({p for t in tasksm for p in people(t)}), "People with tasks", "v"),
+            (len(donem), "Done in these four weeks", "g"),
+            (len(newm), "New tasks added", "b"),
+            (sum(1 for t in open_now if t["bucket"] == "active"), "Doing now", "y"),
+            (len(blocked), "Blocked now", "r"),
+            (who_count(donem), "People with tasks", "v"),
         ]),
-        '<div class="panel"><h2>Sprint by sprint</h2><div class="scroll"><table><tr><th>Sprint</th><th>Tasks</th>'
-        '<th>Done</th><th>Active</th><th>Blocked / hold</th><th>Done %</th></tr>' + trend + "</table></div>"
-        '<p class="note">A task carried into the next sprint is counted in each sprint it sits in, and once in the month totals. The current sprint is still running.</p></div>',
-        product_table(tasksm),
-        item_list("Finished this month", donem, limit_per_product=15),
-        people_table(tasksm),
+        '<div class="panel"><h2>Week by week</h2><div class="scroll"><table><tr><th>Week</th><th>Done</th>'
+        f'<th>On Team board</th>{cu_head}<th>New tasks</th></tr>' + trend + "</table></div>"
+        '<p class="note">The current week is still running.</p></div>',
+        product_table(donem, open_now),
+        item_list("Finished in these four weeks", donem, limit_per_product=15, dated=True),
+        people_table(donem, open_now),
     ])
-    write("monthly-overview.html", page("Guru Labs, Monthly Overview", esc(spanm) + " · For the KPI review on the 15th", bodym, now))
+    write("monthly-overview.html", page("Guru Labs, Monthly Overview", esc(spanm) + " · For the KPI review on the 15th",
+                                        bodym, now, sources, note + with_space(catchup_note(tasks, startm, end))))
 
-    # ---------- sprint live dashboard (the permanent ClickUp embed, current sprint only)
-    taskss = dedupe(cur["tasks"])
-    active_s = [t for t in taskss if bucket(t) == "active"]
+    # ---------- this-week live dashboard (file name kept: links and embeds point at it)
+    donew = done_in(tasks, this_week, end)
     bodys = "".join([
-        sprint_card(cur, now_ms),
-        product_table(taskss),
-        item_list("Being worked on now", active_s),
-        item_list("Blocked or on hold", [t for t in taskss if bucket(t) in ("blocked", "hold")]),
-        item_list("Finished this sprint", [t for t in taskss if bucket(t) == "done"]),
-        people_table(taskss),
+        week_card(this_week, tasks, open_now, today, use_clickup),
+        product_table(donew, open_now),
+        item_list("Being worked on now", [t for t in open_now if t["bucket"] == "active"]),
+        item_list("Blocked", blocked),
+        item_list("Finished this week", donew, dated=True),
+        people_table(donew, open_now),
     ])
-    write("sprint-38-dashboard.html", page(f"Sprint {cur['num']} Live Dashboard",
-          esc(f"{fmt_day(cur['start'])} to {fmt_day(cur['end'])}") + " · The sprint the team is in right now", bodys, now))
+    write("sprint-38-dashboard.html", page("This Week Live Dashboard",
+          esc(f"Week of {fmt_day(this_week)} · {fmt_day(this_week)} to {fmt_day(end)}") + " · What the team is doing right now",
+          bodys, now, sources, note + with_space(catchup_note(tasks, this_week, end))))
 
     # ---------- Guru master board: per product, done recently / now / next
     write("miro-master-board.html", page("Guru Master Board",
-          esc(spanm) + " · Every product: finished recently, happening now, next up", master_board(tasksm, taskss), now))
+          esc(spanm) + " · Every product: finished recently, happening now, next up",
+          master_board(donem, open_now), now, sources, note + with_space(catchup_note(tasks, startm, end))))
 
     status = {
         "generated_at": now.isoformat(),
-        "two_week": {"sprints": [s["num"] for s in two], "tasks": len(tasks2), "done": len(done2)},
-        "monthly": {"sprints": [s["num"] for s in month], "tasks": len(tasksm), "done": len(donem)},
+        "sources": {"team_board": len(board_tasks), "clickup": len(cu_tasks) if use_clickup else None,
+                    "clickup_left_out": cu_left_out if use_clickup else None},
+        "two_week": {"from": start2.isoformat(), "to": end.isoformat(), "done": len(done2), "open": len(open_now)},
+        "monthly": {"from": startm.isoformat(), "to": end.isoformat(), "done": len(donem), "new": len(newm)},
     }
     write("reports-status.json", json.dumps(status, indent=2) + "\n")
     print(json.dumps(status))
+
+
+def with_space(s):
+    return s + " " if s else ""
 
 
 def write(name, text):

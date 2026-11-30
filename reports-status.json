@@ -1,21 +1,20 @@
 {
-  "generated_at": "2026-11-30T00:26:03.975238+00:00",
+  "generated_at": "2026-11-30T12:01:55.208221+00:00",
+  "sources": {
+    "team_board": 27,
+    "clickup": 73,
+    "clickup_left_out": 291
+  },
   "two_week": {
-    "sprints": [
-      68,
-      69
-    ],
-    "tasks": 325,
-    "done": 15
+    "from": "2026-11-23",
+    "to": "2026-12-06",
+    "done": 12,
+    "open": 40
   },
   "monthly": {
-    "sprints": [
-      66,
-      67,
-      68,
-      69
-    ],
-    "tasks": 391,
-    "done": 79
+    "from": "2026-11-09",
+    "to": "2026-12-06",
+    "done": 22,
+    "new": 65
   }
 }

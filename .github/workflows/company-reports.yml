@@ -1,4 +1,6 @@
-# Rebuilds two-week-report.html and monthly-overview.html from live ClickUp.
+# Rebuilds two-week-report.html, monthly-overview.html, sprint-38-dashboard.html and
+# miro-master-board.html from the Slack Team board plus ClickUp (since 30 Nov 2026;
+# the why is at the top of scripts/reports/build_reports.py).
 #
 # WHY HERE. These reports used to come from a Claude cloud routine. That sandbox
 # cannot reach api.clickup.com and lost its GitHub login, so from mid August it ran
@@ -10,7 +12,8 @@
 # Mariamgvv/Clickup-live). Each copy only writes to its own repo, so no token for
 # the other repo is needed anywhere.
 #
-# Secret needed: CLICKUP_API_KEY. Optional: SLACK_BOT_TOKEN, used to post to #guru-claude-agent-updates
+# Secret: CLICKUP_API_KEY. Delete it once ClickUp is switched off and the reports
+# run on the Team board alone; a key ClickUp refuses fails the run on purpose. Optional: SLACK_BOT_TOKEN, used to post to #guru-claude-agent-updates
 # when a run fails. reports-watchdog.yml (Company-Brain only) separately checks
 # that both live pages are fresh, which catches the case where GitHub silently
 # skips scheduled runs, something it does often at busy minutes.
@@ -44,7 +47,7 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Build reports from ClickUp
+      - name: Build reports from the Team board and ClickUp
         env:
           CLICKUP_API_KEY: ${{ secrets.CLICKUP_API_KEY }}
         run: python scripts/reports/build_reports.py .
@@ -55,7 +58,7 @@ jobs:
           git config user.email "guru-bot@users.noreply.github.com"
           git add two-week-report.html monthly-overview.html sprint-38-dashboard.html miro-master-board.html reports-status.json
           if git diff --cached --quiet; then echo "No change"; exit 0; fi
-          git commit -m "Reports: rebuilt from live ClickUp ($(date -u +'%d %b %H:%M') UTC)"
+          git commit -m "Reports: rebuilt from the Team board and ClickUp ($(date -u +'%d %b %H:%M') UTC)"
           for i in 1 2 3; do
             git pull --rebase origin "${GITHUB_REF_NAME}" && git push && exit 0
             sleep 10
