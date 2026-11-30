@@ -1,0 +1,87 @@
+# Reads the team's Slack work channels and saves short work items to
+# slack-updates-data.json, which the 2-week report, monthly overview and this-week
+# dashboard show as "From Slack chats". Started 30 Nov 2026 as ClickUp was dropped.
+# The why and the rules are at the top of scripts/slack-updates/read_slack.py.
+#
+# Secrets: SLACK_UPDATES_TOKEN (the read-only "Team Updates" Slack app) and
+# ANTHROPIC_TEAM_UPDATES_KEY (its own Claude workspace with a monthly spend limit, so
+# this job can never use up the AI Sponsor's credit). Until both exist the job stops
+# with a notice instead of failing. Optional: SLACK_BOT_TOKEN to post failures.
+#
+# Two slots a day because GitHub drops scheduled runs; a second run only reads what
+# is new since the first, so it costs almost nothing.
+
+name: Slack updates for the reports
+
+on:
+  schedule:
+    - cron: "7 11 * * *"   # 06:07 Cancun
+    - cron: "7 23 * * *"   # 18:07 Cancun
+  workflow_dispatch:
+    inputs:
+      dry:
+        description: "Only read Slack and print message counts (no Claude call, nothing saved)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: slack-updates
+  cancel-in-progress: false
+
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Check setup
+        id: setup
+        env:
+          SLACK_UPDATES_TOKEN: ${{ secrets.SLACK_UPDATES_TOKEN }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_TEAM_UPDATES_KEY }}
+        run: |
+          if [ -z "$SLACK_UPDATES_TOKEN" ]; then echo "::notice::SLACK_UPDATES_TOKEN not set yet, nothing to do"; echo "ready=no" >> "$GITHUB_OUTPUT"; exit 0; fi
+          if [ -z "$ANTHROPIC_API_KEY" ] && [ "${{ inputs.dry }}" != "true" ]; then echo "::notice::ANTHROPIC_TEAM_UPDATES_KEY not set yet, nothing to do"; echo "ready=no" >> "$GITHUB_OUTPUT"; exit 0; fi
+          echo "ready=yes" >> "$GITHUB_OUTPUT"
+
+      - name: Read Slack
+        if: steps.setup.outputs.ready == 'yes'
+        env:
+          SLACK_UPDATES_TOKEN: ${{ secrets.SLACK_UPDATES_TOKEN }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_TEAM_UPDATES_KEY }}
+        run: |
+          python -m pip install --quiet "anthropic==2.14.0"
+          python -I scripts/slack-updates/read_slack.py . ${{ inputs.dry == true && '--dry' || '' }}
+
+      - name: Publish
+        if: steps.setup.outputs.ready == 'yes' && inputs.dry != true
+        run: |
+          git config user.name "Guru-Bot"
+          git config user.email "guru-bot@users.noreply.github.com"
+          git add slack-updates-data.json
+          if git diff --cached --quiet; then echo "No change"; exit 0; fi
+          git commit -m "Slack updates: work items read from team channels ($(date -u +'%d %b %H:%M') UTC)"
+          for i in 1 2 3; do
+            git pull --rebase origin "${GITHUB_REF_NAME}" && git push && exit 0
+            sleep 10
+          done
+          exit 1
+
+      - name: Post the failure to #company-brain-stale-updates
+        if: failure()
+        env:
+          SLACK_BOT_TOKEN: ${{ secrets.SLACK_BOT_TOKEN }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if [ -z "$SLACK_BOT_TOKEN" ]; then echo "No Slack token, GitHub email only"; exit 0; fi
+          curl -s -X POST https://slack.com/api/chat.postMessage \
+            -H "Authorization: Bearer $SLACK_BOT_TOKEN" -H "Content-Type: application/json; charset=utf-8" \
+            -d "{\"channel\":\"C0C7TNH1J2G\",\"text\":\"*Guru agent update:* reading Slack for the reports failed. The reports keep the last good items; the next run picks the missed messages up. Log: ${RUN_URL}\"}"

@@ -56,6 +56,8 @@ SPRINT_FOLDER_ID = "901310760791"  # "Active Weekly Sprints"
 OUT_DIR = sys.argv[1] if len(sys.argv) > 1 else "."
 BOARD_FILE = os.path.join(OUT_DIR, "team-timeline-data.json")
 BOARD_URL_PUBLISHED = "https://guru-labs-ai.github.io/Company-Brain/team-timeline-data.json"
+SLACK_FILE = os.path.join(OUT_DIR, "slack-updates-data.json")
+SLACK_URL_PUBLISHED = "https://guru-labs-ai.github.io/Company-Brain/slack-updates-data.json"
 TZ = dt.timezone(dt.timedelta(hours=-5), "Cancun")
 
 KEY = os.environ.get("CLICKUP_API_KEY", "").strip()
@@ -225,6 +227,21 @@ def load_board():
         sys.exit("The Team board data has no tasks; refusing to publish an empty report")
     print(f"Team board: {len(tasks)} tasks from the {where}, last changed {data.get('updated')}")
     return data
+
+
+def load_slack():
+    """Work items read from Slack chats by scripts/slack-updates/read_slack.py (daily).
+    Optional: until the first run there is no file, and the pages simply skip the section."""
+    if os.path.exists(SLACK_FILE):
+        with open(SLACK_FILE, encoding="utf-8") as f:
+            return json.load(f)
+    try:
+        with urllib.request.urlopen(SLACK_URL_PUBLISHED, timeout=60) as r:
+            return json.load(r)
+    except urllib.error.HTTPError as e:
+        if e.code == 404:
+            return None
+        raise
 
 
 def day(s):
@@ -427,6 +444,43 @@ def item_list(title, tasks, limit_per_product=12, dated=False):
     return "".join(out)
 
 
+SLACK_STATUS = [("done", "✓ Done", "g"), ("doing", "● Doing", "y"), ("blocked", "■ Blocked", "r"), ("planned", "→ Planned", "b")]
+
+
+def slack_section(slack, start, end, title):
+    if slack is None:
+        return ""
+    items = [i for i in slack.get("items", []) if start.isoformat() <= i["date"] <= end.isoformat()]
+    hidden = [i for i in items if i.get("private") or PRIVATE_WORDS.search(i["item"])]
+    shown = [i for i in items if i not in hidden]
+    cap = ('<p class="note">Read once a day from the team work channels and turned into short work items by Claude. '
+           'Shown next to the numbers above, not added to them, because the same work often also sits on the Team board. '
+           'Tap ↗ to open the message in Slack.' + (f' Slack last read {esc(slack.get("updated", "")[:16].replace("T", " "))} UTC.' if slack.get("updated") else "") + '</p>')
+    if not items:
+        return f'<div class="panel"><h2>{esc(title)}</h2><p class="note">Nothing picked up from Slack in these days yet.</p>{cap}</div>'
+    counts = {k: sum(1 for i in items if i["status"] == k) for k, _, _ in SLACK_STATUS}
+    out = [f'<div class="panel"><h2>{esc(title)}</h2><div class="chips">' + "".join(
+        f'<span class="chip {c}">{counts[k]} {label.split(" ", 1)[1].lower()}</span>' for k, label, c in SLACK_STATUS) + "</div>"]
+    by_prod = {}
+    for i in shown:
+        by_prod.setdefault(i["product"], []).append(i)
+    order = {k: n for n, (k, _, _) in enumerate(SLACK_STATUS)}
+    for prod_name, its in sorted(by_prod.items(), key=lambda kv: -len(kv[1])):
+        out.append(f'<div class="prod">{esc(prod_name)} <span class="note">({len(its)})</span></div><ul class="items">')
+        for i in sorted(its, key=lambda i: (order.get(i["status"], 9), i["date"]))[:15]:
+            mark = dict((k, (l.split(" ")[0], c)) for k, l, c in SLACK_STATUS).get(i["status"], ("·", ""))
+            d = dt.date.fromisoformat(i["date"])
+            out.append(f'<li><span class="{mark[1]}">{mark[0]}</span> {esc(i["item"])} <span class="who">· {esc(i["person"])} · '
+                       f'{fmt_day(d)}</span> <a href="{esc(i["link"])}" target="_blank" rel="noopener">↗</a></li>')
+        if len(its) > 15:
+            out.append(f'<li class="note">and {len(its) - 15} more</li>')
+        out.append("</ul>")
+    if hidden:
+        out.append(f'<p class="note">{len(hidden)} more counted but not named here: private items.</p>')
+    out.append(cap + "</div>")
+    return "".join(out)
+
+
 def master_board(done, open_now):
     """One card per product: what finished recently (dated), what is in motion, what is next."""
     by_prod = {}
@@ -473,6 +527,7 @@ def build():
     start2, startm = weeks2[0], weeksm[0]
 
     board = load_board()
+    slack = load_slack()
     board_tasks = [from_board(t) for t in board["tasks"]]
     alias = make_alias({p for t in board_tasks for p in t["people"]})
 
@@ -508,14 +563,14 @@ def build():
 
     tasks = board_tasks + cu_tasks
     open_now = [t for t in tasks if t["bucket"] in OPEN]
+    parts = ["the Slack Team board"] + (["Slack chats"] if slack else []) + (["ClickUp"] if use_clickup else [])
+    sources = ", ".join(parts[:-1]) + " and " + parts[-1] if len(parts) > 1 else parts[0]
     if use_clickup:
-        sources = "the Slack Team board and ClickUp"
         note = ("Open work comes from the Slack Team board, plus ClickUp tasks created in the last four weeks. "
                 "Finished work counts both: done on the Team board or closed in ClickUp inside these weeks. "
                 + (f"{cu_left_out} older open ClickUp tasks are left out because they are no longer updated. " if cu_left_out else ""))
     else:
-        sources = "the Slack Team board"
-        note = "Everything comes from the Slack Team board. "
+        note = "Task numbers come from the Slack Team board. "
 
     def who_count(done):
         return len({p for t in done + open_now for p in t["people"]})
@@ -538,6 +593,7 @@ def build():
         product_table(done2, open_now),
         item_list("Finished in these two weeks", done2, dated=True),
         item_list("Blocked", blocked),
+        slack_section(slack, start2, end, "From Slack chats, these two weeks"),
         people_table(done2, open_now),
     ])
     write("two-week-report.html", page("Guru Labs, 2-Week Sprint Report", esc(span2) + " · For Matt", body2, now, sources,
@@ -572,6 +628,7 @@ def build():
         '<p class="note">The current week is still running.</p></div>',
         product_table(donem, open_now),
         item_list("Finished in these four weeks", donem, limit_per_product=15, dated=True),
+        slack_section(slack, startm, end, "From Slack chats, these four weeks"),
         people_table(donem, open_now),
     ])
     write("monthly-overview.html", page("Guru Labs, Monthly Overview", esc(spanm) + " · For the KPI review on the 15th",
@@ -585,6 +642,7 @@ def build():
         item_list("Being worked on now", [t for t in open_now if t["bucket"] == "active"]),
         item_list("Blocked", blocked),
         item_list("Finished this week", donew, dated=True),
+        slack_section(slack, this_week, end, "From Slack chats, this week"),
         people_table(donew, open_now),
     ])
     write("sprint-38-dashboard.html", page("This Week Live Dashboard",
@@ -598,7 +656,7 @@ def build():
 
     status = {
         "generated_at": now.isoformat(),
-        "sources": {"team_board": len(board_tasks), "clickup": len(cu_tasks) if use_clickup else None,
+        "sources": {"slack_items": len(slack.get("items", [])) if slack else None, "team_board": len(board_tasks), "clickup": len(cu_tasks) if use_clickup else None,
                     "clickup_left_out": cu_left_out if use_clickup else None},
         "two_week": {"from": start2.isoformat(), "to": end.isoformat(), "done": len(done2), "open": len(open_now)},
         "monthly": {"from": startm.isoformat(), "to": end.isoformat(), "done": len(donem), "new": len(newm)},
