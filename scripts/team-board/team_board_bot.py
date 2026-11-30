@@ -3,10 +3,11 @@
 Usage:  TEAM_BOARD_TOKEN=<bot token> python team_board_bot.py <job> [--dry]
 Jobs:
   link     post the board link in the channel
-  sync     Done tracking + repeating tasks (no message)
+  sync     Done tracking + repeating tasks (no message). The first sync of each week (Matt's
+           time) also starts the new week: rolls tasks forward and counts carried over.
+           Slack pings a task's Owner on every edit, so sync edits each row at most once.
   morning  sync, then the deadline post (nothing is posted on a quiet day)
-  monday   sync, start the new week (roll tasks forward, count carried over), then the
-           Monday post with the week's numbers and any task carried 3+ weeks
+  monday   sync, then the Monday post with the week's numbers and any task carried 3+ weeks
 --today=YYYY-MM-DD acts as if it were that day (for testing).
   friday   sync, then the short "Week in numbers" post (counts only, no per-person list)
   auto     what the schedule runs every 15 minutes: sync, then whichever post is due now
@@ -31,7 +32,11 @@ COL = {
     "task": "Col0CHB0ELRB3", "product": "Col0CHCQ8K3KN", "status": "Col0CGTMXUBL7",
     "type": "Col0CJ3EMFPRN", "urgent": "Col0CH8TJKG8J",
     "watchers": "Col0CH74M1686", "details": "Col0CH3QE4VLM", "repeats": "Col0CHCQ8N12Q",
-    "done_on": "Col0CGTMY1LF9", "completed": "Col00", "owner": "Col01", "due": "Col02",
+    "done_on": "Col0CGTMY1LF9", "completed": "Col00", "due": "Col02",
+    # Owner is a plain People column with 'Notify people' OFF (made 30 Nov 2026). Slack's built-in
+    # owner field (Col01, now 'Old owner (not used)') pinged its person on every edit and has no off
+    # switch. Anything still put there (e.g. by an old form) is moved into Owner by sync.
+    "owner": "Col0CN13RRF4H", "old_owner": "Col01",  # Owner's key is Col0CN2TR9HEG, its id Col0CN13RRF4H
     "when": "Col0CHCUF0HM2", "carried": "Col0CJ3JTSE2U", "rolled": "Col0CH311HLHH",
     "reported": "Col0CHD395FRS", "created_by": "Col0CH96K4BMY", "week_of": "Col0CJ42KSM7S",
     "week": "Col0CH80Z445C", "hours": "Col0CJDN597AR",
@@ -91,6 +96,7 @@ def rows():
         r = call("slackLists.items.list", body)
         for it in r.get("items", []):
             f = {x.get("key"): x for x in it.get("fields", [])}
+            f.update({x.get("column_id"): x for x in it.get("fields", []) if x.get("column_id")})
             g = lambda k, t: (f.get(k) or {}).get(t)
             d = lambda k: (g(k, "date") or [None])[0]
             rt = lambda k: (f.get(k) or {}).get("rich_text") or (
@@ -104,8 +110,11 @@ def rows():
                 "product": (g("product", "select") or [""])[0],
                 "type": (g("type", "select") or [""])[0],
                 "repeats": (g("repeats", "select") or [""])[0],
-                "owner": g("todo_assignee", "user") or [],
+                "owner": g(COL["owner"], "user") or g("todo_assignee", "user") or [],
+                "old_owner": g("todo_assignee", "user") or [],
                 "watchers": g("watchers", "user") or [],
+                "created_by": g("created_by", "user") or [],
+                "updated_by": it.get("updated_by") or "",
                 "urgent": bool(g("urgent", "checkbox")),
                 "completed": bool(g("todo_completed", "checkbox")),
                 "due": date.fromisoformat(d("todo_due_date")) if d("todo_due_date") else None,
@@ -178,48 +187,85 @@ def week_label_value(week_of):
     return None
 
 
-def sync(dry=False):
-    """Keep Status and Completed in step, stamp Done on, fill an empty When and Week of, roll repeating tasks forward."""
+def sync(dry=False, state=None):
+    """Keep Status and Completed in step, stamp Done on, fill an empty When, keep the Week heading
+    right, roll repeating tasks forward, and on the first run of each week roll the week forward.
+
+    Mariam, 30 Nov: no notifications for edits, new tasks or weekly moves. Owner and Watchers are
+    silent columns now, and the bot still sends every change to a row in ONE edit, only when
+    something actually changed, so each task's history stays short."""
     t = today_local()
+    monday = monday_of(t)
+    own_state = state is None
+    if own_state:
+        state = load_state()
+    # The week rolls on the first run of a new week, in the same edit that moves the Week heading.
+    # (Before 30 Nov the heading moved at midnight and the roll came at 9:00: two pings per task.)
+    rolling = state.get("rolled", "") < monday.isoformat()
     log = []
+    seen = []
     for r in rows():
+        seen.append(r)
         if not r["task"] and not r["owner"]:
             continue  # empty row someone is still filling in
+        cells = {}
         done = r["status"] == "done"
+        # Someone used Slack's old built-in owner field: move the person into Owner and empty the old one.
+        if r["old_owner"]:
+            log.append(f"old owner field -> Owner: {r['task']}")
+            cells["owner"] = {"user": r["owner"][:1]}
+            cells["old_owner"] = {"user": []}
+            r["owner"] = r["owner"][:1]
         # Tasks from the form or "Add to list" arrive with no Status: start them at To do.
         if not r["status"] and not r["completed"]:
             log.append(f"Status empty -> To do: {r['task']}")
-            if not dry:
-                update(r["id"], status={"select": ["to_do"]})
+            cells["status"] = {"select": ["to_do"]}
             r["status"] = "to_do"
-        # New task with no week picked: put it in a week from its due date (no date = this week).
-        if not done and not r["when"]:
-            w = when_for(r["due"], t)
-            log.append(f"When empty -> {w}: {r['task']}")
-            if not dry:
-                update(r["id"], when={"select": [w]})
-            r["when"] = w
         # Someone ticked Completed but left Status alone: treat it as Done.
         if r["completed"] and not done and not r["done_on"]:
             log.append(f"ticked -> Done: {r['task']}")
-            if not dry:
-                update(r["id"], status={"select": ["done"]}, done_on={"date": [t.isoformat()]})
+            cells["status"] = {"select": ["done"]}
+            cells["done_on"] = {"date": [t.isoformat()]}
             done, r["done_on"] = True, t
         # Status moved back from Done: untick Completed and clear the date.
         elif r["completed"] and not done and r["done_on"]:
             log.append(f"reopened: {r['task']}")
-            if not dry:
-                update(r["id"], completed={"checkbox": False}, done_on={"date": []})
-            continue
+            cells["completed"] = {"checkbox": False}
+            cells["done_on"] = {"date": []}
+            r["completed"], r["done_on"] = False, None
         # Status set to Done: tick Completed and stamp the date.
         if done and (not r["completed"] or not r["done_on"]):
             log.append(f"Done -> stamped {t}: {r['task']}")
-            if not dry:
-                cells = {"completed": {"checkbox": True}}
-                if not r["done_on"]:
-                    cells["done_on"] = {"date": [t.isoformat()]}
-                update(r["id"], **cells)
+            cells["completed"] = {"checkbox": True}
+            if not r["done_on"]:
+                cells["done_on"] = {"date": [t.isoformat()]}
             r["done_on"] = r["done_on"] or t
+        # New week: unfinished This week tasks stay and count +1 carried over, Next week tasks move
+        # to This week, Later tasks due this week move to This week. Each row rolls once a week (the
+        # bot writes the date). Tasks added this week are skipped: their When already means this week.
+        if (rolling and not done and r["task"] and r["when"] and not (r["rolled"] and r["rolled"] >= monday)
+                and r["created"].astimezone(CANCUN).date() < monday):
+            move = None
+            if r["when"] == "this_week":
+                cells["carried"] = {"number": [r["carried"] + 1]}
+                r["carried"] += 1
+                move = f"carried over ({r['carried']})"
+            elif r["when"] == "next_week":
+                move = "next week -> this week"
+            elif r["when"] == "later" and r["due"] and r["due"] <= week_end(t):
+                move = f"later -> this week (due {r['due']})"
+            if move:
+                if r["when"] != "this_week":
+                    cells["when"] = {"select": ["this_week"]}
+                    r["when"] = "this_week"
+                cells["rolled"] = {"date": [t.isoformat()]}
+                log.append(f"{move}: {r['task']}")
+        # New task with no week picked: put it in a week from its due date (no date = this week).
+        if not done and not r["when"]:
+            w = when_for(r["due"], t)
+            log.append(f"When empty -> {w}: {r['task']}")
+            cells["when"] = {"select": [w]}
+            r["when"] = w
         # A finished repeating task: add the next copy, and move the repeat onto it.
         if done and r["repeats"]:
             nd = next_due(r["due"] or r["done_on"] or t, r["repeats"])
@@ -252,22 +298,62 @@ def sync(dry=False):
                 if r["details_rt"]:
                     fields.append({"column_id": COL["details"], "rich_text": r["details_rt"]})
                 call("slackLists.items.create", {"list_id": LIST_ID, "initial_fields": fields})
-                update(r["id"], repeats={"select": []})
+            cells["repeats"] = {"select": []}
         # Week of: keep it matching, so the Timeline view puts every task under the right week.
         want = week_of_for(done, r["done_on"], r["when"], t)
         if want != r["week_of"]:
             log.append(f"Week of -> {want or 'none (Later)'}: {r['task']}")
-            if not dry:
-                update(r["id"], week_of={"date": [want.isoformat()] if want else []})
+            cells["week_of"] = {"date": [want.isoformat()] if want else []}
         # Week: the readable heading ("9 - 13 Nov 2026") the Timeline view groups by.
         wv = week_label_value(want)
         if wv is None:
             log.append(f"Week {want} is outside the prepared weeks, skipped: {r['task']}")
         elif wv != r["week"]:
             log.append(f"Week heading -> {wv}: {r['task']}")
-            if not dry:
-                update(r["id"], week={"select": [wv]})
+            cells["week"] = {"select": [wv]}
+        # One edit per row, so the Owner gets at most one ping per run.
+        if cells and not dry:
+            update(r["id"], **cells)
     print("\n".join(log) or "sync: nothing to change")
+    if rolling and not dry:
+        state["rolled"] = t.isoformat()
+    announce_new_people(seen, state, dry)
+    if own_state:
+        save_state(state, dry)
+
+
+BOT_USER = "U0CH3P9AW2Z"  # the Team Board bot itself
+
+
+def announce_new_people(all_rows, state, dry):
+    """The board's Owner and Watchers columns are silent (no Slack notifications), so the bot tells
+    people itself, once, when they are made owner of a task or added as a watcher (Mariam, 30 Nov).
+    Never for edits or weekly moves. Nobody is told about a task they put themselves on.
+    posted.json remembers who was on each task; on the very first run it only remembers."""
+    now = {r["id"]: {"o": sorted(r["owner"]), "w": sorted(r["watchers"])} for r in all_rows if r["task"]}
+    known = state.get("people")
+    lines = []
+    if known is not None:
+        for r in all_rows:
+            if not r["task"] or r["status"] == "done":
+                continue
+            before = known.get(r["id"])
+            if before is None and BOT_USER in r["created_by"]:
+                continue  # the bot's own copy of a repeating task
+            self_added = set(r["created_by"]) if before is None else {r["updated_by"]}
+            link = f"<{BOARD_URL}?record_id={r['id']}|{r['task']}>"
+            old_o = set(before["o"]) if before else set()
+            old_w = set(before["w"]) if before else set()
+            for u in r["owner"]:
+                if u not in old_o and u not in self_added:
+                    lines.append(f"• <@{u}> is now the owner of {link}")
+            for u in r["watchers"]:
+                if u not in old_w and u not in self_added and u not in r["owner"]:
+                    lines.append(f"• <@{u}> was added as a watcher on {link}")
+    if lines:
+        post(":wave: *New on the Team board*\n" + "\n".join(lines), dry)
+    if not dry:
+        state["people"] = now
 
 
 def who(users):
@@ -291,35 +377,6 @@ def post(text, dry):
     else:
         call("chat.postMessage", {"channel": CHANNEL, "text": text, "unfurl_links": False, "unfurl_media": False})
         print("posted")
-
-
-def roll(dry):
-    """Monday: start the new week. Unfinished This week tasks stay and count +1 carried over,
-    Next week tasks move to This week, Later tasks due this week move to This week.
-    Each row is rolled at most once per week (the bot writes the date it rolled it)."""
-    t = today_local()
-    monday = t - timedelta(days=t.weekday())
-    log = []
-    for r in rows():
-        if not r["task"] or r["status"] == "done":
-            continue
-        if r["rolled"] and r["rolled"] >= monday:
-            continue  # already rolled this week
-        cells = {"rolled": {"date": [t.isoformat()]}}
-        if r["when"] == "this_week":
-            cells["carried"] = {"number": [r["carried"] + 1]}
-            log.append(f"carried over ({r['carried'] + 1}): {r['task']}")
-        elif r["when"] == "next_week":
-            cells["when"] = {"select": ["this_week"]}
-            log.append(f"next week -> this week: {r['task']}")
-        elif r["when"] == "later" and r["due"] and r["due"] <= week_end(t):
-            cells["when"] = {"select": ["this_week"]}
-            log.append(f"later -> this week (due {r['due']}): {r['task']}")
-        else:
-            continue
-        if not dry:
-            update(r["id"], **cells)
-    print("\n".join(log) or "roll: nothing to move")
 
 
 def morning(dry, monday=False):
@@ -390,12 +447,16 @@ def morning(dry, monday=False):
     post("\n".join(parts), dry)
 
 
-def friday(dry):
+def friday(dry, state):
     """Friday: a short summary in numbers. No list of who did what (Mariam, 23 Nov: too much as the team grows)."""
     t = today_local()
     all_rows = [r for r in rows() if r["task"]]
     # Every Done task not counted yet, so a task finished after last Friday's post is never lost.
-    done = [r for r in all_rows if r["status"] == "done" and r["done_on"] and not r["reported"] and r["done_on"] <= t]
+    # Which tasks were counted lives in posted.json, not on the board: writing it on each task
+    # pinged every owner on Fridays (Mariam, 30 Nov). The old 'In Friday post (bot)' dates still count.
+    reported = set(state.get("reported", []))
+    done = [r for r in all_rows if r["status"] == "done" and r["done_on"] and not r["reported"]
+            and r["id"] not in reported and r["done_on"] <= t]
     open_rows = [r for r in all_rows if r["status"] != "done"]
     doing = sum(1 for r in open_rows if r["status"] == "doing")
     blocked = sum(1 for r in open_rows if r["status"] == "blocked")
@@ -407,10 +468,9 @@ def friday(dry):
             f":no_entry: {blocked} blocked  ·  :spiral_note_pad: {to_do} to do\n"
             f"{added} new task{'s' if added != 1 else ''} added this week.  <{BOARD_URL}|Open the Team board>")
     post(text, dry)
-    if not dry and done:  # mark them counted only after the post went out
-        for i in range(0, len(done), 100):
-            call("slackLists.items.update", {"list_id": LIST_ID, "cells": [
-                {"row_id": r["id"], "column_id": COL["reported"], "date": [t.isoformat()]} for r in done[i:i + 100]]})
+    if not dry:  # mark them counted only after the post went out; forget tasks no longer on the board
+        on_board = {r["id"] for r in all_rows}
+        state["reported"] = sorted((reported & on_board) | {r["id"] for r in done})
 
 
 def load_state():
@@ -436,13 +496,8 @@ def auto(dry):
     now = now_local()
     t, wd = now.date(), now.weekday()
     state = load_state()
-    sync(dry)
-    if wd == 0 and now.hour >= 9 and state.get("rolled") != t.isoformat():
-        # The week rolls forward even if the post window is missed. roll() moves each row once a week.
-        roll(dry)
-        sync(dry)  # again, so Week of follows the tasks the roll just moved into this week
-        state["rolled"] = t.isoformat()
-        save_state(state, dry)
+    sync(dry, state)  # on the first run of a new week this also rolls the week forward
+    save_state(state, dry)
     if 9 <= now.hour < 17 and wd <= 4:
         key = "monday" if wd == 0 else "morning"
         if state.get(key) != t.isoformat():
@@ -452,7 +507,7 @@ def auto(dry):
     if (wd == 4 and now.hour >= 16) or wd == 5:
         friday_date = (t - timedelta(days=wd - 4)).isoformat()
         if state.get("friday") != friday_date:
-            friday(dry)
+            friday(dry, state)
             state["friday"] = friday_date
             save_state(state, dry)
 
@@ -515,13 +570,13 @@ if __name__ == "__main__":
         sync(dry)
         morning(dry)
     elif job == "monday":
-        sync(dry)
-        roll(dry)
-        sync(dry)  # again, so Week of follows the tasks the roll just moved into this week
+        sync(dry)  # rolls the week forward if this week has not rolled yet
         morning(dry, monday=True)
     elif job == "friday":
-        sync(dry)
-        friday(dry)
+        st = load_state()
+        sync(dry, st)
+        friday(dry, st)
+        save_state(st, dry)
     elif job == "auto":
         auto(dry)
     elif job == "export":

@@ -1,5 +1,201 @@
 {
  "friday": "2026-11-27",
  "morning": "2026-11-26",
- "rolled": "2026-11-23"
+ "people": {
+  "Rec0CJXU1MK55": {
+   "o": [
+    "U08V21E9Q8Z"
+   ],
+   "w": [
+    "U0B8NJSJYQH"
+   ]
+  },
+  "Rec0CK730H70T": {
+   "o": [
+    "U08V21E9Q8Z"
+   ],
+   "w": []
+  },
+  "Rec0CK730KE2F": {
+   "o": [
+    "U08V21E9Q8Z"
+   ],
+   "w": [
+    "U0ATG91C9V2"
+   ]
+  },
+  "Rec0CK7310LHH": {
+   "o": [
+    "U08V21E9Q8Z"
+   ],
+   "w": []
+  },
+  "Rec0CK8121PKP": {
+   "o": [
+    "U08V21E9Q8Z"
+   ],
+   "w": []
+  },
+  "Rec0CKBASBB8W": {
+   "o": [
+    "U08V21E9Q8Z"
+   ],
+   "w": [
+    "U0B8NJSJYQH"
+   ]
+  },
+  "Rec0CKD49A67L": {
+   "o": [
+    "U08V21E9Q8Z"
+   ],
+   "w": []
+  },
+  "Rec0CKD49SE5Q": {
+   "o": [
+    "U08V21E9Q8Z"
+   ],
+   "w": []
+  },
+  "Rec0CKF6HBHGR": {
+   "o": [
+    "U08V21E9Q8Z"
+   ],
+   "w": [
+    "U0B8NJSJYQH"
+   ]
+  },
+  "Rec0CKH10Q3M2": {
+   "o": [
+    "U08V21E9Q8Z"
+   ],
+   "w": []
+  },
+  "Rec0CKZNAHMRD": {
+   "o": [
+    "U08V21E9Q8Z"
+   ],
+   "w": []
+  },
+  "Rec0CL6GN3YG6": {
+   "o": [
+    "U0B8NJSJYQH"
+   ],
+   "w": []
+  },
+  "Rec0CL7LRG316": {
+   "o": [
+    "U08V21E9Q8Z"
+   ],
+   "w": [
+    "U0B8NJSJYQH"
+   ]
+  },
+  "Rec0CLCE12LBU": {
+   "o": [
+    "U08V21E9Q8Z"
+   ],
+   "w": []
+  },
+  "Rec0CLEG8V4JD": {
+   "o": [
+    "U08V21E9Q8Z"
+   ],
+   "w": [
+    "U0C2N5EE6EM"
+   ]
+  },
+  "Rec0CLGASK8BE": {
+   "o": [
+    "U08V21E9Q8Z"
+   ],
+   "w": [
+    "U0C2N5EE6EM"
+   ]
+  },
+  "Rec0CLN9LLUNS": {
+   "o": [
+    "U08V21E9Q8Z"
+   ],
+   "w": [
+    "U0B8NJSJYQH"
+   ]
+  },
+  "Rec0CLQ34JCAW": {
+   "o": [
+    "U08V21E9Q8Z"
+   ],
+   "w": [
+    "U0B8NJSJYQH"
+   ]
+  },
+  "Rec0CLS5B6J8H": {
+   "o": [
+    "U08V21E9Q8Z"
+   ],
+   "w": [
+    "U0B8NJSJYQH"
+   ]
+  },
+  "Rec0CLWRACSSE": {
+   "o": [
+    "U0B8NJSJYQH"
+   ],
+   "w": [
+    "U08V21E9Q8Z"
+   ]
+  },
+  "Rec0CM712BREU": {
+   "o": [
+    "U08V21E9Q8Z"
+   ],
+   "w": [
+    "U0B8NJSJYQH"
+   ]
+  },
+  "Rec0CMCTY9E5V": {
+   "o": [
+    "U0C0L6UUAEL"
+   ],
+   "w": [
+    "U0B8NJSJYQH"
+   ]
+  },
+  "Rec0CMDGNEU6P": {
+   "o": [
+    "U08V21E9Q8Z"
+   ],
+   "w": []
+  },
+  "Rec0CMJ3X49JL": {
+   "o": [
+    "U0B8NJSJYQH"
+   ],
+   "w": []
+  },
+  "Rec0CMJKKPGCQ": {
+   "o": [
+    "U08V21E9Q8Z"
+   ],
+   "w": [
+    "U0B8NJSJYQH"
+   ]
+  },
+  "Rec0CMP0Z503F": {
+   "o": [
+    "U0C0L6UUAEL"
+   ],
+   "w": [
+    "U08V21E9Q8Z"
+   ]
+  },
+  "Rec0CMW610T4H": {
+   "o": [
+    "U0C0L6UUAEL"
+   ],
+   "w": [
+    "U0B8NJSJYQH"
+   ]
+  }
+ },
+ "rolled": "2026-11-30"
 }
