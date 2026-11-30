@@ -110,10 +110,10 @@
     <h1>Guru Labs — Company Brain</h1>
     <p>Every AI agent, dashboard, funnel, and doc. Where it lives. What it does.</p>
     <div class="badges">
-      <div class="badge badge-warn"><span class="dot dot-warn"></span> 4 agents firing, 0 delivering</div>
-      <div class="badge">7 live dashboards</div>
-      <div class="badge">3 offline</div>
-      <div class="badge">Revenue + KPI boards</div>
+      <div class="badge"><span class="dot"></span> 5 agents running</div>
+      <div class="badge">6 live dashboards</div>
+      <div class="badge">2 offline</div>
+      <div class="badge">2 KPI boards filled by hand</div>
       <div class="badge">3 visual boards</div>
       <div class="badge">Docs, SOPs & playbooks</div>
     </div>
@@ -129,27 +129,65 @@
     <a class="card" href="https://mariamgvv.github.io/Clickup-live/two-week-report.html" target="_blank">
       <div class="card-top">
         <div class="card-icon icon-agent">📈</div>
-        <span class="card-status status-live">Live again · Oct 8</span>
+        <span class="card-status status-live">Live · 3 times a day</span>
       </div>
       <div class="card-name">Sprint Reports Agent</div>
-      <div class="card-desc">Rebuilds the 2-week sprint report, the monthly overview, the this-week live dashboard and the Guru master board three times a day, from the Slack Team board plus ClickUp (finished work from both, open work from the Team board). When ClickUp is switched off they keep running on the Team board alone. Moved off the old cloud routine, which could not reach ClickUp and stopped publishing in August, onto a GitHub Action. A watchdog checks both pages twice a day and posts to #guru-claude-agent-updates if the reports are more than 30 hours old.</div>
+      <div class="card-desc">Rebuilds the 2-week sprint report, the monthly overview, the this-week live dashboard and the Guru Master Board three times a day, from the Slack Team board, the team's Slack chats and ClickUp. When ClickUp is switched off they keep running on Slack alone. A watchdog checks the pages twice a day and posts an alert in Slack if they are more than 30 hours old.</div>
       <div class="card-meta">
-        <span class="meta-tag">Daily · 05:17, 11:47, 18:23 UTC</span>
-        <span class="meta-tag">ClickUp + GitHub Actions</span>
+        <span class="meta-tag">05:17, 11:47, 18:23 UTC</span>
+        <span class="meta-tag">Team board + Slack chats + ClickUp</span>
       </div>
     </a>
 
+    <div class="card">
+      <div class="card-top">
+        <div class="card-icon icon-agent">💬</div>
+        <span class="card-status status-live">Live · since Nov 30</span>
+      </div>
+      <div class="card-name">Slack Updates Reader</div>
+      <div class="card-desc">Reads the team's Slack work channels twice a day, plus Friday afternoon before the digest, and Claude turns what people say they did into short work items. They show in the reports as "From Slack chats", so work that never made it onto the board still counts.</div>
+      <div class="card-meta">
+        <span class="meta-tag">06:07 + 18:07 Cancun</span>
+        <span class="meta-tag">Slack + Claude + GitHub Actions</span>
+      </div>
+    </div>
 
     <div class="card">
       <div class="card-top">
         <div class="card-icon icon-agent">📋</div>
-        <span class="card-status status-degraded">Manual · Mariam sends it</span>
+        <span class="card-status status-live">Live · #team-board</span>
       </div>
-      <div class="card-name">Friday Team Digest Agent</div>
-      <div class="card-desc">Pulls sprint data from ClickUp + Slack and drafts a full week summary — wins, velocity by product, blockers, in-progress count. Currently paused: #conscious-ai became a Slack Connect channel, which blocks automated posts, so Mariam sends the digest manually each week instead.</div>
+      <div class="card-name">Team Board Bot</div>
+      <div class="card-desc">Posts in #team-board, Matt's time: Monday 9:00 the new week, Tuesday to Friday 9:00 deadlines and blocked tasks, Friday 16:00 the Friday digest (what moved on each project, summed up by Claude from the board and Slack chats, then the week in numbers). Also keeps Matt's Team Timeline current. Replaces the old Friday digest in #conscious-ai, a channel bots cannot post to.</div>
       <div class="card-meta">
-        <span class="meta-tag">Manual send · #conscious-ai</span>
-        <span class="meta-tag">Automation on hold</span>
+        <span class="meta-tag">Every 15 min · GitHub Actions</span>
+        <span class="meta-tag">Slack Team board</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-top">
+        <div class="card-icon icon-agent">🌻</div>
+        <span class="card-status status-live">Live</span>
+      </div>
+      <div class="card-name">AI Sponsor Watch</div>
+      <div class="card-desc">Three AI Sponsor jobs: an hourly health check that posts in Slack only when something is broken, the weekly review each user gets on Sunday, and the Friday north star nudge in #ai-sponsor-updates.</div>
+      <div class="card-meta">
+        <span class="meta-tag">GitHub Actions</span>
+        <span class="meta-tag">AI Sponsor backend</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-top">
+        <div class="card-icon icon-agent">⏰</div>
+        <span class="card-status status-degraded">Live · outside timer not set up yet</span>
+      </div>
+      <div class="card-name">Clock</div>
+      <div class="card-desc">GitHub often starts scheduled jobs hours late or skips them (in November the Team Board Bot ran 2 to 5 times a day instead of every 15 minutes). The clock starts every job above that missed its time. It is meant to be started every 15 minutes from outside GitHub (cron-job.org); until that is set up it runs on GitHub's own timer.</div>
+      <div class="card-meta">
+        <span class="meta-tag">Since Nov 30</span>
+        <span class="meta-tag">Both repos</span>
       </div>
     </div>
 
@@ -164,19 +202,19 @@
     <a class="card" href="https://mariamgvv.github.io/Clickup-live/two-week-report.html" target="_blank">
       <div class="card-top">
         <div class="card-icon icon-dash">📈</div>
-        <span class="card-status status-live">Live · updates daily</span>
+        <span class="card-status status-live">Live · 3 times a day</span>
       </div>
       <div class="card-name">Two-Week Sprint Report</div>
-      <div class="card-desc">Matt's main dashboard, pinned in Slack. Last week and this week, from the Slack Team board plus ClickUp: totals, week by week progress, a breakdown by product and by person, what was finished and what is blocked. The update time is printed at the top.</div>
+      <div class="card-desc">Matt's main dashboard, pinned in Slack. Last week and this week, from the Slack Team board, Slack chats and ClickUp: totals, week by week progress, a breakdown by product and by person, what was finished and what is blocked. The update time is printed at the top.</div>
     </a>
 
     <a class="card" href="https://mariamgvv.github.io/Clickup-live/monthly-overview.html" target="_blank">
       <div class="card-top">
         <div class="card-icon icon-dash">🗓️</div>
-        <span class="card-status status-live">Live · updates daily</span>
+        <span class="card-status status-live">Live · 3 times a day</span>
       </div>
       <div class="card-name">Monthly Overview</div>
-      <div class="card-desc">The last four weeks from the Slack Team board plus ClickUp, for the monthly KPI review on the 15th: week by week trend, work by product and by person, and everything finished in the month. Replaces the hand-made May 2026 version.</div>
+      <div class="card-desc">The last four weeks from the Slack Team board, Slack chats and ClickUp, for the monthly KPI review on the 15th: week by week trend, work by product and by person, and everything finished in the month. Replaces the hand-made May 2026 version.</div>
     </a>
 
 
@@ -193,7 +231,7 @@
     <a class="card" href="https://mariamgvv.github.io/Clickup-live/sprint-38-dashboard.html" target="_blank">
       <div class="card-top">
         <div class="card-icon icon-dash">🎯</div>
-        <span class="card-status status-live">Live · updates daily</span>
+        <span class="card-status status-live">Live · 3 times a day</span>
       </div>
       <div class="card-name">This Week Live Dashboard</div>
       <div class="card-desc">Shows only the current week, Monday to Sunday: progress, work by product, what is being worked on, what is blocked, what finished, and who has what. Same URL as the old ClickUp sprint embed, so old links still work. Rebuilt static on Oct 8, with no ClickUp key in the page.</div>
@@ -202,10 +240,19 @@
     <a class="card" href="https://mariamgvv.github.io/Clickup-live/miro-master-board.html" target="_blank">
       <div class="card-top">
         <div class="card-icon icon-dash">🚂</div>
-        <span class="card-status status-live">Live · updates daily</span>
+        <span class="card-status status-live">Live · 3 times a day</span>
       </div>
       <div class="card-name">Guru Master Board</div>
-      <div class="card-desc">Matt's whole-company view, one card per product: what finished recently (with dates), what is happening now, what is blocked and what is next. Built from the last four weeks on the Slack Team board plus ClickUp, so it stays current on its own. Replaces the hand-made June version.</div>
+      <div class="card-desc">Matt's whole-company view, one card per product: what finished recently (with dates), what is happening now, what is blocked and what is next. Built from the last four weeks on the Slack Team board, Slack chats and ClickUp, so it stays current on its own. Replaces the hand-made June version.</div>
+    </a>
+
+    <a class="card" href="https://guru-labs-ai.github.io/Company-Brain/team-timeline.html" target="_blank">
+      <div class="card-top">
+        <div class="card-icon icon-dash">🗂️</div>
+        <span class="card-status status-live">Live · updates with the board</span>
+      </div>
+      <div class="card-name">Team Timeline</div>
+      <div class="card-desc">Matt's timeline view of the Slack Team board: every task by week, who has it, and its hours estimate. Refreshed by the Team Board Bot whenever the board changes.</div>
     </a>
 
     <div class="card card-down">
@@ -220,28 +267,28 @@
     <a class="card" href="https://guru-labs-ai.github.io/Company-Brain/ai-sponsor-northstar.html" target="_blank">
       <div class="card-top">
         <div class="card-icon icon-dash">🌻</div>
-        <span class="card-status status-live">Live · Refreshed Sep 4</span>
+        <span class="card-status status-live">Live · updates itself</span>
       </div>
       <div class="card-name">AI Sponsor North Star</div>
-      <div class="card-desc">Matt's north-star metric: total days of recovery across every AI Sponsor user, counting up live. Milestone chips, cumulative signup curve, usage tiles. <b>The only board here still updating itself</b>, because it runs as a GitHub Action rather than a cloud agent.</div>
+      <div class="card-desc">Matt's north-star metric: total days of recovery across every AI Sponsor user, counting up live. Milestone chips, cumulative signup curve, usage tiles. Reads the AI Sponsor backend every time it is opened.</div>
     </a>
 
     <a class="card" href="https://mariamgvv.github.io/Clickup-live/weekly-scoreboard.html" target="_blank">
       <div class="card-top">
         <div class="card-icon icon-dash">📋</div>
-        <span class="card-status status-live">Live</span>
+        <span class="card-status status-degraded">Filled by hand · last filled July</span>
       </div>
-      <div class="card-name">Weekly Team Scoreboard</div>
-      <div class="card-desc">Matt's 10-KPI operational view — Revenue, New Customers, Leads, Trial→Paid %, Features Shipped, Bugs Closed and more — grouped by product with On Track / Behind / At Risk status. Monthly review on the 15th.</div>
+      <div class="card-name">Team Scoreboard (Monthly KPIs)</div>
+      <div class="card-desc">Matt's 10 KPIs per product — Revenue, New Customers, Leads, Trial→Paid %, Features Shipped, Bugs Closed and more — with On Track / Behind / At Risk. Each owner fills their product's tab before the review on the 15th; edits save for everyone. No numbers have been entered since July 2026.</div>
     </a>
 
     <a class="card" href="https://mariamgvv.github.io/Clickup-live/kpi-tracker.html" target="_blank">
       <div class="card-top">
         <div class="card-icon icon-dash">💵</div>
-        <span class="card-status status-live">Live</span>
+        <span class="card-status status-degraded">Filled by hand · this browser only</span>
       </div>
       <div class="card-name">Revenue KPI Tracker</div>
-      <div class="card-desc">Per-product, per-month revenue deep-dive — Leads, Customers (goal vs actual), AOV, Goal / Forecast / Actual revenue, variance, and attainment %. The financial companion to the Scoreboard.</div>
+      <div class="card-desc">Per-product, per-month revenue deep-dive — Leads, Customers (goal vs actual), AOV, Goal / Forecast / Actual revenue, variance, and attainment %. Numbers typed in are saved only in that person's browser, so nobody else sees them. Page last changed 16 Jun 2026.</div>
     </a>
 
   </div>
@@ -293,16 +340,16 @@
         <span class="card-status status-team">ClickUp Doc</span>
       </div>
       <div class="card-name">QA Guru — Product Documentation</div>
-      <div class="card-desc">Mariam's Audos-funded website-QA product (with Bilal + Mubashir). Scan engine works cross-workspace; all dev work is currently paused pending Audos's fix confirmation on two platform bugs (report isolation, auto-publish).</div>
+      <div class="card-desc">Mariam's Audos-funded website-QA product (with Bilal + Mubashir). The doc is in ClickUp, which the team no longer uses for new documents. For where QA Guru stands now, see the Guru Master Board.</div>
     </a>
 
     <a class="card" href="https://mariamgvv.github.io/Clickup-live/product-docs.html" target="_blank">
       <div class="card-top">
         <div class="card-icon icon-ops">📚</div>
-        <span class="card-status status-team">Live · Weekly SOP</span>
+        <span class="card-status status-degraded">Last updated Jun 22</span>
       </div>
       <div class="card-name">Product Documentation</div>
-      <div class="card-desc">Matt's Weekly Product Doc SOP — per-product tabs (AI Sponsor / DRM / Rekindle / GHL), each a 7-section single source of truth (Overview, Feature Status, Changes, Metrics, Priorities, Assets, AI KB). Updated every Friday.</div>
+      <div class="card-desc">Matt's Weekly Product Doc SOP — per-product tabs (AI Sponsor / DRM / Rekindle / GHL), each a 7-section single source of truth (Overview, Feature Status, Changes, Metrics, Priorities, Assets, AI KB). Not updated since 22 Jun 2026.</div>
     </a>
 
     <a class="card" href="https://mariamgvv.github.io/Clickup-live/ai-seo-playbook.html" target="_blank">
@@ -329,7 +376,7 @@
         <span class="card-status status-team">Team</span>
       </div>
       <div class="card-name">Team Hours & Capacity — Abdul</div>
-      <div class="card-desc">Hours and capacity overview for Abdul's GHL team — contractor allocations and bandwidth tracking.</div>
+      <div class="card-desc">Hours and capacity overview for Abdul's GHL team — contractor allocations and bandwidth tracking. Last updated 26 May 2026.</div>
     </a>
 
     <a class="card" href="https://mariamgvv.github.io/Clickup-live/wall-of-fame.html" target="_blank">
@@ -338,14 +385,14 @@
         <span class="card-status status-team">Team</span>
       </div>
       <div class="card-name">Team Wall of Fame</div>
-      <div class="card-desc">Guru Labs team recognition wall — celebrating wins and contributions across the team.</div>
+      <div class="card-desc">Guru Labs team recognition wall — celebrating wins and contributions across the team. Last updated 25 Jul 2026.</div>
     </a>
 
   </div>
 </div>
 
 <footer>
-  Guru Labs · Owner: Mariam Gvenetadze · Last checked link by link on September 7, 2026 · Sprint reports updated October 8, 2026
+  Guru Labs · Owner: Mariam Gvenetadze · Every card checked against its live page on November 30, 2026
 </footer>
 
 </body>

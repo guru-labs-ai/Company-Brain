@@ -312,7 +312,10 @@ function mergeStates(base, incoming){
     if(!w){ out.weeks.push(iw); return; }
     (iw.products||[]).forEach(ip=>{
       const i=w.products.findIndex(p=>p.name===ip.name);
-      if(i===-1){ w.products.push(ip); return; }
+      // A product only this browser has is kept only if someone here edited it. Untouched
+      // ones are old copies of a tab that was removed (30 Nov 2026: GHL / Funnels and
+      // Marketing left November and December), and must not come back.
+      if(i===-1){ if(ip.updatedAt) w.products.push(ip); return; }
       if((ip.updatedAt||0)>=(w.products[i].updatedAt||0)) w.products[i]=ip;
     });
   });

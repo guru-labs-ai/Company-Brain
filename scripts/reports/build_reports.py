@@ -71,7 +71,7 @@ PRODUCT_TAGS = [
     ("qa-guru", "QA Guru"),
     ("rekindle", "Rekindle"),
     ("conscious ninjas", "Conscious AI Academy"),
-    ("upworklt", "Upwork LT"),
+    ("upworklt", "Upwork OS"),  # Upwork LT was renamed Upwork OS; the Team board uses the new name
     ("audos-black-webinar", "Webinars and funnels"),
     ("ghl", "Webinars and funnels"),
     ("guru-labs-site", "Webinars and funnels"),
@@ -84,7 +84,7 @@ PRODUCT_TAGS = [
 NAME_WORDS = [
     (r"\bdrm\b", "DRM"), (r"ai sponsor", "AI Sponsor"), (r"qa guru", "QA Guru"),
     (r"\brekin", "Rekindle"), (r"conscious ai academy|\bcaia\b", "Conscious AI Academy"),
-    (r"webinar|funnel|\bghl\b", "Webinars and funnels"), (r"upwork", "Upwork LT"),
+    (r"webinar|funnel|\bghl\b", "Webinars and funnels"), (r"upwork", "Upwork OS"),
     (r"hyros|route b", "Tracking and Route B"), (r"company brain", "Company Brain"),
 ]
 UNTAGGED = "Not tagged to a product"
