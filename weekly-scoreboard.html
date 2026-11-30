@@ -278,8 +278,21 @@ function seed(){
 const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
 function monthLabel(d){ return MONTHS[d.getMonth()]+' '+d.getFullYear(); }
 
+// freshSeed: this browser has never loaded the board, so state is the built-in starter. It must
+// not be merged into the shared board: in a new month its July-era starter numbers replaced
+// that month's tab for everyone (how "November 2026" got July's $0 / "Stripe not live"). 30 Nov 2026.
+let freshSeed=false;
 let state = load();
-function load(){ try{ const s=JSON.parse(localStorage.getItem(KEY)); if(s&&s.weeks&&s.weeks.length) return s; }catch(e){} return seed(); }
+// Open on this month's tab, not the first one (new viewers always landed on July 2026, so the
+// board looked months old). Stops once someone clicks a month tab themselves.
+let pickedMonth=false;
+function goToThisMonth(){
+  if(pickedMonth) return;
+  const i=state.weeks.findIndex(w=>w.name===monthLabel(new Date()));
+  if(i>=0){ state.activeWeek=i; state.activeProduct=0; }
+}
+goToThisMonth();
+function load(){ try{ const s=JSON.parse(localStorage.getItem(KEY)); if(s&&s.weeks&&s.weeks.length) return s; }catch(e){} freshSeed=true; return seed(); }
 function save(){ localStorage.setItem(KEY, JSON.stringify(state)); flashSaved(); scheduleSync(); }
 let pillBase='connecting to shared board…';
 function setPillNow(t){ document.getElementById('savePill').textContent=t; }
@@ -311,8 +324,9 @@ async function loadRemote(){
     const remote=(await r.json()).state;
     if(remote&&remote.weeks){
       const aw=state.activeWeek||0, ap=state.activeProduct||0;
-      state=mergeStates(remote,state);
+      state=freshSeed ? remote : mergeStates(remote,state); freshSeed=false;
       state.activeWeek=Math.min(aw,state.weeks.length-1); state.activeProduct=ap;
+      goToThisMonth();
       localStorage.setItem(KEY,JSON.stringify(state)); render();
     }
     pillBase='shared board — edits save for everyone'; setPillNow(pillBase);
@@ -320,6 +334,8 @@ async function loadRemote(){
 }
 function scheduleSync(){ clearTimeout(syncTimer); syncTimer=setTimeout(pushRemote,1500); }
 async function pushRemote(){
+  // Never send the starter board: wait until the shared one has loaded and replaced it.
+  if(freshSeed){ clearTimeout(syncTimer); syncTimer=setTimeout(pushRemote,3000); return; }
   try{
     const r=await fetch(SYNC_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({state})});
     if(!r.ok) throw 0;
@@ -357,7 +373,7 @@ function renderWeeks(){
     const t=document.createElement('div'); t.className='tab'+(i===state.activeWeek?' active':'');
     const lbl=document.createElement('span'); lbl.textContent=w.name; lbl.style.cursor='pointer';
     lbl.ondblclick=()=>renameWeek(i);
-    lbl.onclick=()=>{ state.activeWeek=i; save(); render(); };
+    lbl.onclick=()=>{ pickedMonth=true; state.activeWeek=i; save(); render(); };
     t.appendChild(lbl);
     if(state.weeks.length>1){ const x=document.createElement('span'); x.className='x noprint'; x.textContent='✕'; x.onclick=(e)=>{ e.stopPropagation(); delWeek(i); }; t.appendChild(x); }
     bar.appendChild(t);
