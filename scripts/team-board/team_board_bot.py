@@ -323,6 +323,10 @@ def sync(dry=False, state=None):
 
 
 BOT_USER = "U0CH3P9AW2Z"  # the Team Board bot itself
+# 30 Nov: Slack's own "Notify when field changes" alert on Owner and Watchers is being tried
+# instead, because it posts straight away (the bot only runs every few hours). While it is,
+# the bot keeps track of who is on each task but posts nothing. True turns the bot's message back on.
+ANNOUNCE_PEOPLE = False
 
 
 def announce_new_people(all_rows, state, dry):
@@ -350,8 +354,10 @@ def announce_new_people(all_rows, state, dry):
             for u in r["watchers"]:
                 if u not in old_w and u not in self_added and u not in r["owner"]:
                     lines.append(f"• <@{u}> was added as a watcher on {link}")
-    if lines:
+    if lines and ANNOUNCE_PEOPLE:
         post(":wave: *New on the Team board*\n" + "\n".join(lines), dry)
+    elif lines:
+        print("would announce (turned off):\n" + "\n".join(lines))
     if not dry:
         state["people"] = now
 
@@ -379,10 +385,61 @@ def post(text, dry):
         print("posted")
 
 
-def morning(dry, monday=False):
+def plain(rt):
+    """Rich text from a list cell -> plain text."""
+    out = []
+
+    def walk(e):
+        if isinstance(e, dict):
+            if e.get("type") == "text":
+                out.append(e.get("text", ""))
+            elif e.get("type") == "link":
+                out.append(e.get("text") or e.get("url", ""))
+            for v in e.values():
+                if isinstance(v, (dict, list)):
+                    walk(v)
+        elif isinstance(e, list):
+            for v in e:
+                walk(v)
+    walk(rt or [])
+    return " ".join("".join(out).split())
+
+
+def blocked_reason(r):
+    """Why a task is blocked, from its Details: the sentence that says 'waiting on', else the first one."""
+    text = plain(r["details_rt"])
+    if not text:
+        return "no reason written in Details yet"
+    sentences, cur = [], ""
+    for ch in text:
+        cur += ch
+        if ch in ".?!" and len(cur.strip()) > 3:
+            sentences.append(cur.strip())
+            cur = ""
+    if cur.strip():
+        sentences.append(cur.strip())
+    pick = next((s for s in sentences if "waiting on" in s.lower()), sentences[0])
+    return pick if len(pick) <= 160 else pick[:157].rstrip() + "..."
+
+
+def morning(dry, monday=False, state=None):
     t = today_local()
+    own_state = state is None
+    if own_state:
+        state = load_state()
     open_rows = [r for r in rows() if r["status"] != "done" and r["task"]]
-    blocked = [r for r in open_rows if r["status"] == "blocked"]
+    # Blocked: each task is posted ONCE, when it becomes blocked, with the reason from its Details
+    # (Mariam, 30 Nov: the same blocked tasks every day with no reason meant nothing). It is posted
+    # again only if it gets unblocked and later blocked again. The Friday post counts all blocked.
+    now_blocked = {r["id"] for r in open_rows if r["status"] == "blocked"}
+    seen_blocked = set(state.get("blocked_seen", []))
+    blocked = [r for r in open_rows if r["id"] in now_blocked - seen_blocked]
+
+    def remember_blocked():  # only after the post went out (or there was nothing to post)
+        if not dry:
+            state["blocked_seen"] = sorted(now_blocked & (seen_blocked | {r["id"] for r in blocked}))
+            if own_state:
+                save_state(state, dry)
     rest = [r for r in open_rows if r["status"] != "blocked" and r["due"]]
     overdue = sorted([r for r in rest if r["due"] < t], key=lambda r: r["due"])
     today = [r for r in rest if r["due"] == t]
@@ -406,6 +463,7 @@ def morning(dry, monday=False):
                     no_estimate[u] = no_estimate.get(u, 0) + 1
     if not (blocked or overdue or today or tomorrow or later_this_week or stuck or no_date or no_owner or no_estimate):
         print("nothing due, no post")
+        remember_blocked()
         return
     parts = [f"*{'New week' if monday else 'Deadlines'}, {day(t)}*"]
     if monday:
@@ -415,10 +473,8 @@ def morning(dry, monday=False):
     if overdue:
         parts.append("\n:red_circle: *Overdue*\n" + "\n".join(line(r, f"  (was due {day(r['due'])})") for r in overdue))
     if blocked:
-        def b(r):
-            c = f"  ·  carried {r['carried']} week{'s' if r['carried'] != 1 else ''}" if r["carried"] else ""
-            return line(r, c)
-        parts.append("\n:no_entry: *Blocked*\n" + "\n".join(b(r) for r in blocked))
+        parts.append("\n:no_entry: *Blocked* (can't move until someone else acts)\n" + "\n".join(
+            line(r, f"\n      {blocked_reason(r)}") for r in blocked))
     if today:
         parts.append("\n:large_yellow_circle: *Due today*\n" + "\n".join(line(r) for r in today))
     if tomorrow:
@@ -445,6 +501,7 @@ def morning(dry, monday=False):
                      "Ask Claude to add the next batch of weeks to the Week column.")
     parts.append(f"\n<{BOARD_URL}|Open the Team board>")
     post("\n".join(parts), dry)
+    remember_blocked()
 
 
 def friday(dry, state):
@@ -501,7 +558,7 @@ def auto(dry):
     if 9 <= now.hour < 17 and wd <= 4:
         key = "monday" if wd == 0 else "morning"
         if state.get(key) != t.isoformat():
-            morning(dry, monday=(wd == 0))
+            morning(dry, monday=(wd == 0), state=state)
             state[key] = t.isoformat()
             save_state(state, dry)
     if (wd == 4 and now.hour >= 16) or wd == 5:
