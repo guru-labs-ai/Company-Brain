@@ -1,0 +1,112 @@
+{
+ "items": [
+  {
+   "id": "1795965938.165159-6c1d5682",
+   "date": "2026-11-29",
+   "person": "Adaeze Udogu",
+   "product": "Marketing",
+   "item": "Attended eight support meetings for outreach and shared observations on suitability",
+   "status": "done",
+   "private": false,
+   "channel": "ai-sponsor-marketing",
+   "link": "https://standupeightx.slack.com/archives/C0BT8TH35GX/p1795965938165159"
+  },
+  {
+   "id": "1795969393.455539-34b53bd5",
+   "date": "2026-11-29",
+   "person": "Mariam",
+   "product": "AI Sponsor",
+   "item": "Change wording of misleading subscription cancellation alert",
+   "status": "planned",
+   "private": false,
+   "channel": "realtime-alerts",
+   "link": "https://standupeightx.slack.com/archives/C0CANT8BT17/p1795969393455539?thread_ts=1795966461.287669&cid=C0CANT8BT17"
+  },
+  {
+   "id": "1796041150.649829-f0b9dbc9",
+   "date": "2026-11-30",
+   "person": "Mariam",
+   "product": "AI Sponsor",
+   "item": "Wrote a report summarising user survey results on helpfulness and pain points",
+   "status": "done",
+   "private": false,
+   "channel": "ai-sponsor",
+   "link": "https://standupeightx.slack.com/archives/C0B2BEYJBAN/p1796041150649829"
+  },
+  {
+   "id": "1796041666.091029-3f4c093b",
+   "date": "2026-11-30",
+   "person": "Bilal Ghaffar",
+   "product": "QA Guru",
+   "item": "Checking scan flow for apps updated through Claude Code and writing user steps",
+   "status": "doing",
+   "private": false,
+   "channel": "qa-guru",
+   "link": "https://standupeightx.slack.com/archives/C0BF7HWC31P/p1796041666091029"
+  },
+  {
+   "id": "1796041666.091029-58562491",
+   "date": "2026-11-30",
+   "person": "Bilal Ghaffar",
+   "product": "QA Guru",
+   "item": "Completed historical compatibility audit, probe cleanup and local validation",
+   "status": "done",
+   "private": false,
+   "channel": "qa-guru",
+   "link": "https://standupeightx.slack.com/archives/C0BF7HWC31P/p1796041666091029"
+  },
+  {
+   "id": "1796041666.091029-87a004fc",
+   "date": "2026-11-30",
+   "person": "Bilal Ghaffar",
+   "product": "QA Guru",
+   "item": "Progressing approved renewal reminders and feedback messages",
+   "status": "doing",
+   "private": false,
+   "channel": "qa-guru",
+   "link": "https://standupeightx.slack.com/archives/C0BF7HWC31P/p1796041666091029"
+  },
+  {
+   "id": "1796041666.091029-d78f714f",
+   "date": "2026-11-30",
+   "person": "Bilal Ghaffar",
+   "product": "QA Guru",
+   "item": "Email configuration waiting on account owner permission and access",
+   "status": "blocked",
+   "private": false,
+   "channel": "qa-guru",
+   "link": "https://standupeightx.slack.com/archives/C0BF7HWC31P/p1796041666091029"
+  }
+ ],
+ "runs": [
+  {
+   "at": "2026-11-30T14:22:33Z",
+   "messages": 24,
+   "usage": {
+    "model": "claude-opus-5-5",
+    "input_tokens": 3026,
+    "output_tokens": 461,
+    "est_usd": 0.0213
+   }
+  }
+ ],
+ "read_until": 1796048539.8507679,
+ "updated": "2026-11-30T14:22:33Z",
+ "channels": {
+  "read": [
+   "conscious-labs",
+   "conscious-ai",
+   "ai-sponsor",
+   "ai-sponsor-marketing",
+   "eng-ai-product",
+   "qa-guru",
+   "rekindle-ai",
+   "drm-ai",
+   "marketing-ciza",
+   "upwork-growth-lab",
+   "team-board",
+   "realtime-alerts"
+  ],
+  "not_readable": []
+ }
+}
