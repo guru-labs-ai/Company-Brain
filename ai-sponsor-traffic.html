@@ -283,7 +283,7 @@ function render(d) {
       // from before that: 6 between 00:00 and 18:04 CET, 6 different devices.
       // Kept here as a dated line, not written into the counter's own table.
       '<div class="subhead" style="margin-top:14px">Dec 1, before the counter started</div>' +
-      '<div class="key" style="margin-top:0">The server logs show <b>6 homepage visits</b> on Dec 1 between midnight and 6:04 PM (Central European time), from 6 different devices: 4 phones and 2 computers, cookies or not. These are on top of the counter\'s numbers. Opening the North Star dashboard looks the same to the server, so a few may be the team.</div>' +
+      '<div class="key" style="margin-top:0">The server logs show <b>6 homepage visits</b> on Dec 1 between midnight and 6:04 PM (Central European time), from 6 different devices: 4 phones and 2 computers, cookies or not. These are on top of the counter\'s numbers. Opening the North Star dashboard looks the same to the server, so a few may be the team. Blog and sign-up pages left no record before the counter except in Google Analytics, which only sees people who accepted cookies: it recorded none that day.</div>' +
       (() => {
         const sinceDay = v.since.slice(0, 10);
         const ws = (v.history || []).filter((w) => w.to >= sinceDay);
