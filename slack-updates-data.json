@@ -76,6 +76,314 @@
    "private": false,
    "channel": "qa-guru",
    "link": "https://standupeightx.slack.com/archives/C0BF7HWC31P/p1796041666091029"
+  },
+  {
+   "id": "1796051549.803539-8179d275",
+   "date": "2026-11-30",
+   "person": "Bilal Ghaffar",
+   "product": "QA Guru",
+   "item": "Regained account access to check inbox and stuck workspaces",
+   "status": "done",
+   "private": true,
+   "channel": "qa-guru",
+   "link": "https://standupeightx.slack.com/archives/C0BF7HWC31P/p1796051549803539?thread_ts=1796047150.116679&cid=C0BF7HWC31P"
+  },
+  {
+   "id": "1796051705.417499-f82c22f5",
+   "date": "2026-11-30",
+   "person": "Bilal Ghaffar",
+   "product": "QA Guru",
+   "item": "Validating platform answers on storage protections from support ticket",
+   "status": "doing",
+   "private": false,
+   "channel": "qa-guru",
+   "link": "https://standupeightx.slack.com/archives/C0BF7HWC31P/p1796051705417499?thread_ts=1796049529.474569&cid=C0BF7HWC31P"
+  },
+  {
+   "id": "1796055680.539519-197a5e0c",
+   "date": "2026-11-30",
+   "person": "Bilal Ghaffar",
+   "product": "QA Guru",
+   "item": "Verified QA Guru works through Claude Code with a DRM check and fix draft",
+   "status": "done",
+   "private": false,
+   "channel": "qa-guru",
+   "link": "https://standupeightx.slack.com/archives/C0BF7HWC31P/p1796055680539519?thread_ts=1795910255.454169&cid=C0BF7HWC31P"
+  },
+  {
+   "id": "1796055702.022059-a49d7772",
+   "date": "2026-11-30",
+   "person": "Bilal Ghaffar",
+   "product": "QA Guru",
+   "item": "Drafted customer guidance on using QA Guru and renewing subscriptions",
+   "status": "done",
+   "private": false,
+   "channel": "qa-guru",
+   "link": "https://standupeightx.slack.com/archives/C0BF7HWC31P/p1796055702022059?thread_ts=1795910255.454169&cid=C0BF7HWC31P"
+  },
+  {
+   "id": "1796056044.374479-9a9adfa9",
+   "date": "2026-11-30",
+   "person": "matt",
+   "product": "QA Guru",
+   "item": "Share renewal guidance message with the customer",
+   "status": "planned",
+   "private": false,
+   "channel": "qa-guru",
+   "link": "https://standupeightx.slack.com/archives/C0BF7HWC31P/p1796056044374479?thread_ts=1795910255.454169&cid=C0BF7HWC31P"
+  },
+  {
+   "id": "1796056781.143349-daacda74",
+   "date": "2026-11-30",
+   "person": "Mariam",
+   "product": "AI Sponsor",
+   "item": "Confirmed which analytics workspace tracks website visits",
+   "status": "done",
+   "private": false,
+   "channel": "ai-sponsor",
+   "link": "https://standupeightx.slack.com/archives/C0B2BEYJBAN/p1796056781143349?thread_ts=1795627892.586039&cid=C0B2BEYJBAN"
+  },
+  {
+   "id": "1796057591.208839-6c862e47",
+   "date": "2026-11-30",
+   "person": "matt",
+   "product": "AI Sponsor",
+   "item": "Archive the duplicate unused analytics workspace",
+   "status": "planned",
+   "private": false,
+   "channel": "ai-sponsor",
+   "link": "https://standupeightx.slack.com/archives/C0B2BEYJBAN/p1796057591208839?thread_ts=1795627892.586039&cid=C0B2BEYJBAN"
+  },
+  {
+   "id": "1796057958.388039-52ad735e",
+   "date": "2026-11-30",
+   "person": "Mariam",
+   "product": "Operations",
+   "item": "Reactivated automated digests, due reminders and team dashboards",
+   "status": "done",
+   "private": false,
+   "channel": "team-board",
+   "link": "https://standupeightx.slack.com/archives/C0CH3MMN469/p1796057958388039"
+  },
+  {
+   "id": "1796057958.388039-d73c2ffc",
+   "date": "2026-11-30",
+   "person": "Mariam",
+   "product": "Company Brain",
+   "item": "Building a larger company knowledge base with team",
+   "status": "doing",
+   "private": false,
+   "channel": "team-board",
+   "link": "https://standupeightx.slack.com/archives/C0CH3MMN469/p1796057958388039"
+  },
+  {
+   "id": "1796059960.252789-8397f476",
+   "date": "2026-11-30",
+   "person": "matt",
+   "product": "Upwork OS",
+   "item": "Fix funnel page editing issue requiring account reactivation",
+   "status": "planned",
+   "private": false,
+   "channel": "upwork-growth-lab",
+   "link": "https://standupeightx.slack.com/archives/C0BPJ79GMBQ/p1796059960252789"
+  },
+  {
+   "id": "1796067928.123579-79c3d8a2",
+   "date": "2026-11-30",
+   "person": "matt",
+   "product": "Marketing",
+   "item": "Send welcome message to new WhatsApp group members",
+   "status": "planned",
+   "private": false,
+   "channel": "ai-sponsor-marketing",
+   "link": "https://standupeightx.slack.com/archives/C0BT8TH35GX/p1796067928123579"
+  },
+  {
+   "id": "1796069890.712619-2211a6c9",
+   "date": "2026-11-30",
+   "person": "Mariam",
+   "product": "Marketing",
+   "item": "Shared community invite registration link",
+   "status": "done",
+   "private": false,
+   "channel": "ai-sponsor-marketing",
+   "link": "https://standupeightx.slack.com/archives/C0BT8TH35GX/p1796069890712619"
+  },
+  {
+   "id": "1796071161.783189-d062df35",
+   "date": "2026-11-30",
+   "person": "Adaeze Udogu",
+   "product": "Marketing",
+   "item": "Attended six outreach meetings, posted message, gained three WhatsApp members",
+   "status": "done",
+   "private": false,
+   "channel": "ai-sponsor-marketing",
+   "link": "https://standupeightx.slack.com/archives/C0BT8TH35GX/p1796071161783189"
+  },
+  {
+   "id": "1796072941.734269-28fec524",
+   "date": "2026-11-30",
+   "person": "Bilal Ghaffar",
+   "product": "QA Guru",
+   "item": "Set up and tested the QA Guru support email inbox",
+   "status": "done",
+   "private": false,
+   "channel": "qa-guru",
+   "link": "https://standupeightx.slack.com/archives/C0BF7HWC31P/p1796072941734269"
+  },
+  {
+   "id": "1796072941.734269-b06bb60f",
+   "date": "2026-11-30",
+   "person": "Bilal Ghaffar",
+   "product": "QA Guru",
+   "item": "Emailed customers renewal reminders and feedback requests, monitoring replies",
+   "status": "doing",
+   "private": false,
+   "channel": "qa-guru",
+   "link": "https://standupeightx.slack.com/archives/C0BF7HWC31P/p1796072941734269"
+  },
+  {
+   "id": "1796072941.734269-bd543a0f",
+   "date": "2026-11-30",
+   "person": "Bilal Ghaffar",
+   "product": "QA Guru",
+   "item": "Waiting on platform support for automated subscription emails and forwarding",
+   "status": "blocked",
+   "private": false,
+   "channel": "qa-guru",
+   "link": "https://standupeightx.slack.com/archives/C0BF7HWC31P/p1796072941734269"
+  },
+  {
+   "id": "1796072997.169419-045288e8",
+   "date": "2026-11-30",
+   "person": "Bilal Ghaffar",
+   "product": "QA Guru",
+   "item": "Reported broken portfolio previews and stuck builds to platform support",
+   "status": "blocked",
+   "private": false,
+   "channel": "qa-guru",
+   "link": "https://standupeightx.slack.com/archives/C0BF7HWC31P/p1796072997169419?thread_ts=1795627939.866159&cid=C0BF7HWC31P"
+  },
+  {
+   "id": "1796075584.119869-4f2468f0",
+   "date": "2026-11-30",
+   "person": "mubashir",
+   "product": "AI Sponsor",
+   "item": "Checked search indexing settings on public and member pages",
+   "status": "done",
+   "private": false,
+   "channel": "ai-sponsor",
+   "link": "https://standupeightx.slack.com/archives/C0B2BEYJBAN/p1796075584119869?thread_ts=1795966249.456499&cid=C0B2BEYJBAN"
+  },
+  {
+   "id": "1796075616.276489-a734464b",
+   "date": "2026-11-30",
+   "person": "mubashir",
+   "product": "AI Sponsor",
+   "item": "Confirmed hosting security patch already applied, no action needed",
+   "status": "done",
+   "private": false,
+   "channel": "ai-sponsor",
+   "link": "https://standupeightx.slack.com/archives/C0B2BEYJBAN/p1796075616276489?thread_ts=1795966340.797519&cid=C0B2BEYJBAN"
+  },
+  {
+   "id": "1796076146.550969-302611b1",
+   "date": "2026-11-30",
+   "person": "mubashir",
+   "product": "AI Sponsor",
+   "item": "Reviewed new document version and flagged mismatch with privacy page",
+   "status": "done",
+   "private": false,
+   "channel": "ai-sponsor",
+   "link": "https://standupeightx.slack.com/archives/C0B2BEYJBAN/p1796076146550969?thread_ts=1795882808.874809&cid=C0B2BEYJBAN"
+  },
+  {
+   "id": "1796079444.339189-a21df102",
+   "date": "2026-11-30",
+   "person": "mubashir",
+   "product": "AI Sponsor",
+   "item": "Reviewed database usage limits and recommended a paid plan upgrade",
+   "status": "done",
+   "private": true,
+   "channel": "ai-sponsor",
+   "link": "https://standupeightx.slack.com/archives/C0B2BEYJBAN/p1796079444339189?thread_ts=1795966211.664219&cid=C0B2BEYJBAN"
+  },
+  {
+   "id": "1796083802.138299-a1caae59",
+   "date": "2026-11-30",
+   "person": "Mariam",
+   "product": "Conscious Labs",
+   "item": "Adding her hours and team AI plan as costs in the ROI view",
+   "status": "planned",
+   "private": true,
+   "channel": "conscious-labs",
+   "link": "https://standupeightx.slack.com/archives/C0C56FCPSDS/p1796083802138299?thread_ts=1795644152.292639&cid=C0C56FCPSDS"
+  },
+  {
+   "id": "1796083802.138299-e71f66a9",
+   "date": "2026-11-30",
+   "person": "mubashir",
+   "product": "Conscious Labs",
+   "item": "Built an ROI view with sourced numbers",
+   "status": "done",
+   "private": false,
+   "channel": "conscious-labs",
+   "link": "https://standupeightx.slack.com/archives/C0C56FCPSDS/p1796083802138299?thread_ts=1795644152.292639&cid=C0C56FCPSDS"
+  },
+  {
+   "id": "1796083802.138299-ed32f902",
+   "date": "2026-11-30",
+   "person": "Mariam",
+   "product": "Conscious Labs",
+   "item": "Moved ROI view to company Miro board and added her running agents",
+   "status": "done",
+   "private": false,
+   "channel": "conscious-labs",
+   "link": "https://standupeightx.slack.com/archives/C0C56FCPSDS/p1796083802138299?thread_ts=1795644152.292639&cid=C0C56FCPSDS"
+  },
+  {
+   "id": "1796088152.227979-28f44a0f",
+   "date": "2026-11-30",
+   "person": "Ambar W",
+   "product": "Operations",
+   "item": "Add database subscription to the company subscriptions list",
+   "status": "planned",
+   "private": true,
+   "channel": "ai-sponsor",
+   "link": "https://standupeightx.slack.com/archives/C0B2BEYJBAN/p1796088152227979?thread_ts=1795966211.664219&cid=C0B2BEYJBAN"
+  },
+  {
+   "id": "1796089259.548289-f35146b1",
+   "date": "2026-11-30",
+   "person": "Adaeze Udogu",
+   "product": "Marketing",
+   "item": "Resume outreach meetings for the rest of the week",
+   "status": "planned",
+   "private": false,
+   "channel": "ai-sponsor-marketing",
+   "link": "https://standupeightx.slack.com/archives/C0BT8TH35GX/p1796089259548289"
+  },
+  {
+   "id": "1796089259.548289-f7445d80",
+   "date": "2026-11-30",
+   "person": "matt",
+   "product": "Marketing",
+   "item": "Updated outreach profile image and name after meeting removals",
+   "status": "done",
+   "private": false,
+   "channel": "ai-sponsor-marketing",
+   "link": "https://standupeightx.slack.com/archives/C0BT8TH35GX/p1796089259548289"
+  },
+  {
+   "id": "1796095696.136119-1959bb8a",
+   "date": "2026-11-30",
+   "person": "Rob Metcalf",
+   "product": "Upwork OS",
+   "item": "Finalizing funnel pages, stuck until account access issue is fixed",
+   "status": "blocked",
+   "private": false,
+   "channel": "upwork-growth-lab",
+   "link": "https://standupeightx.slack.com/archives/C0BPJ79GMBQ/p1796095696136119"
   }
  ],
  "runs": [
@@ -88,10 +396,20 @@
     "output_tokens": 461,
     "est_usd": 0.0213
    }
+  },
+  {
+   "at": "2026-12-01T07:18:59Z",
+   "messages": 53,
+   "usage": {
+    "model": "claude-opus-5-5",
+    "input_tokens": 7482,
+    "output_tokens": 2778,
+    "est_usd": 0.0855
+   }
   }
  ],
- "read_until": 1796048539.8507679,
- "updated": "2026-11-30T14:22:33Z",
+ "read_until": 1796109504.4560573,
+ "updated": "2026-12-01T07:18:59Z",
  "channels": {
   "read": [
    "conscious-labs",
