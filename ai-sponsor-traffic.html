@@ -276,8 +276,14 @@ function render(d) {
           '<div class="subhead">First page they saw</div>' + bars(rows(l.byPage), 'k', 'n') +
           (Object.keys(l.byDevice).length ? '<div class="subhead">Phone or computer</div>' + bars(rows(l.byDevice, (k) => k === 'phone' ? 'Phone or tablet' : 'Computer'), 'k', 'n') : '')
         : '') +
-      // Weeks only from the one counting started in, never zeros before it;
-      // that first week is marked as partial.
+      // Mariam, 1 Dec: "still add students clicks anyways". The counter went
+      // live at 18:04 CET on 1 Dec, the day she shared the site with students.
+      // The homepage asks the server for its recovery-days number on every
+      // load, cookies or not, so Render's request logs saw the homepage loads
+      // from before that: 6 between 00:00 and 18:04 CET, 6 different devices.
+      // Kept here as a dated line, not written into the counter's own table.
+      '<div class="subhead" style="margin-top:14px">Dec 1, before the counter started</div>' +
+      '<div class="key" style="margin-top:0">The server logs show <b>6 homepage visits</b> on Dec 1 between midnight and 6:04 PM (Central European time), from 6 different devices: 4 phones and 2 computers, cookies or not. These are on top of the counter\'s numbers. Opening the North Star dashboard looks the same to the server, so a few may be the team.</div>' +
       (() => {
         const sinceDay = v.since.slice(0, 10);
         const ws = (v.history || []).filter((w) => w.to >= sinceDay);
