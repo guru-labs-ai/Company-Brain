@@ -20,6 +20,8 @@
     google     Search Console (gsc.js): searches and pages, totals only
     analytics  GA4 read back (ga4data.js): visits, sources, AI tools, blog reads
     signups    our own database: sign-ups by source and first page
+    visits     our own cookie-free counter (visits.js, 1 Dec 2026): every visit,
+               cookies accepted or not, hour by hour
   A source that is not connected says so in words. Nothing on this page is ever
   a made-up or placeholder number.
 -->
@@ -114,6 +116,12 @@ table.t tr.cur td{background:color-mix(in srgb, var(--chart) 8%, transparent)}
     <div class="tiles" id="tiles"></div>
     <div class="setup" id="setup" style="display:none"></div>
 
+    <div class="card">
+      <h2>Every visit, cookies or not</h2>
+      <div class="sub" id="v-sub">Our own counter. It also counts people who decline cookies.</div>
+      <div id="visits"></div>
+    </div>
+
     <div class="card" id="card-tell" style="display:none">
       <h2>What the numbers say</h2>
       <div class="sub">Read straight off the figures below, nothing added</div>
@@ -165,7 +173,8 @@ table.t tr.cur td{background:color-mix(in srgb, var(--chart) 8%, transparent)}
     <ul class="notes">
       <li><b>Google searches</b> come from Google Search Console. Google gives totals only, never what one person typed, leaves out searches very few people made, and finishes counting about 3 days late, so the Google week ends 3 days ago.</li>
       <li><b>Shown</b> is how many times our site appeared in Google's results. <b>Clicks</b> is how many times someone clicked through.</li>
-      <li><b>Visits, blog reads and AI tools</b> come from Google Analytics. It only counts people who clicked Accept on the cookie banner, so the real numbers are higher than these.</li>
+      <li><b>Every visit, cookies or not</b> is our own counter. It counts each time someone opens the homepage, sign-up page or blog, whether or not they accept cookies, and keeps only totals per hour: no cookies, no IP addresses, no way to tell who anyone is. A visit is someone arriving from outside the site, so moving between our pages is not a new visit, but the same person coming back later counts again. Bots are left out. Hours are in your own time.</li>
+      <li><b>Visits, blog reads and AI tools</b> come from Google Analytics. It only counts people who clicked Accept on the cookie banner, so the real numbers are higher than these (see Every visit above).</li>
       <li><b>AI tools</b> means a click on a link to us inside ChatGPT, Perplexity, Claude, Gemini, Copilot and similar. When an AI mentions us without a link, nobody can count it.</li>
       <li><b>Sign-ups</b> come from our own database. Each person counts once; the team and test accounts are left out. "No source given" usually means a link opened from WhatsApp, a text or an email.</li>
       <li>Site visits refresh every hour and Google search numbers every 6 hours. Weeks are rolling 7-day blocks, so the newest row always ends yesterday (Google: 3 days ago).</li>
@@ -214,6 +223,7 @@ function render(d) {
   const g = st.google && st.google.state === 'ok' ? d.google : null;
   const a = st.analytics && st.analytics.state === 'ok' ? d.analytics : null;
   const s = st.signups && st.signups.state === 'ok' ? d.signups : null;
+  const v = st.visits && st.visits.state === 'ok' && d.visits ? d.visits : null;
 
   // ── Hero: visits when Analytics is connected, otherwise sign-ups ─────────────
   if (a) {
@@ -230,7 +240,61 @@ function render(d) {
   }
   document.getElementById('stamp').textContent = 'Live · loaded ' +
     new Date(d.generatedAt).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) +
-    ' · site visits refresh hourly, Google searches every 6 hours';
+    ' · our visit counter is live, Google Analytics refreshes hourly, Google searches every 6 hours';
+
+  // ── Our own counter: every visit, cookies or not ─────────────────────────────
+  const vEl = document.getElementById('visits');
+  if (v && v.since) {
+    const opts = { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' };
+    document.getElementById('v-sub').textContent = `Our own counter, counting since ${new Date(v.since).toLocaleString('en-US', opts)} (your time). It also counts people who decline cookies.`;
+    const todayKey = new Date().toDateString();
+    const yesterdayKey = new Date(Date.now() - 864e5).toDateString();
+    const today = v.hourly.filter((h) => new Date(h.hour).toDateString() === todayKey).reduce((n, h) => n + h.visits, 0);
+    const hourName = (iso) => {
+      const t = new Date(iso);
+      const clock = t.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+      const k = t.toDateString();
+      return (k === todayKey ? 'Today' : k === yesterdayKey ? 'Yesterday' : t.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })) + ', ' + clock;
+    };
+    const words = (k) => k === 'Direct' ? 'No source given (WhatsApp, a text, an email or typed in)'
+      : /^whatsapp$/i.test(k) ? 'WhatsApp (tagged link)' : k;
+    const rows = (o, f) => Object.entries(o || {}).map(([k, n]) => ({ k: f ? f(k) : k, n })).sort((x, y) => y.n - x.n);
+    const l = v.last24h;
+    const hours = v.hourly.slice().reverse();
+    vEl.innerHTML =
+      `<div class="tiles" style="margin-bottom:10px">
+        <div class="tile"><div class="label">Today so far</div><div class="value fig">${nf(today)}</div><span class="note">${today === 1 ? 'visit' : 'visits'}, your time zone</span></div>
+        <div class="tile"><div class="label">Last 24 hours</div><div class="value fig">${nf(l.visits)}</div><span class="note">${plural(l.views, 'page', 'pages')} viewed · ${nf(l.aiVisits || 0)} from AI tools</span></div>
+      </div>` +
+      (hours.length
+        ? '<div class="subhead">Hour by hour, last 48 hours</div>' +
+          table(['Hour', 'Visits', 'Pages'], hours.map((h) => [esc(hourName(h.hour)), nf(h.visits), nf(h.views)]))
+        : '<div class="off-box">Nobody opened the site in the last 48 hours.</div>') +
+      (l.visits
+        ? '<div class="subhead" style="margin-top:14px">Where the last 24 hours came from</div>' + bars(rows(l.bySource, words), 'k', 'n') +
+          (Object.keys(l.byCampaign).length ? '<div class="subhead">Tagged links (utm_campaign)</div>' + bars(rows(l.byCampaign), 'k', 'n') : '') +
+          '<div class="subhead">First page they saw</div>' + bars(rows(l.byPage), 'k', 'n') +
+          (Object.keys(l.byDevice).length ? '<div class="subhead">Phone or computer</div>' + bars(rows(l.byDevice, (k) => k === 'phone' ? 'Phone or tablet' : 'Computer'), 'k', 'n') : '')
+        : '') +
+      // Weeks only from the one counting started in, never zeros before it;
+      // that first week is marked as partial.
+      (() => {
+        const sinceDay = v.since.slice(0, 10);
+        const ws = (v.history || []).filter((w) => w.to >= sinceDay);
+        if (!ws.length) return '';
+        return '<div class="subhead" style="margin-top:14px">Week by week</div>' +
+          table(['Week', 'Visits', 'From AI', 'Pages'], ws.map((w) => [span(w.from, w.to) + (w.from < sinceDay ? ' *' : ''), nf(w.visits), nf(w.aiVisits || 0), nf(w.views)]), ws.length - 1) +
+          (ws[0].from < sinceDay ? `<div class="key">* counting started ${day(sinceDay)}, so that week is only partly counted.</div>` : '');
+      })();
+  } else if (v) {
+    vEl.innerHTML = '<div class="off-box">Switched on. The first visit shows here as soon as someone opens the site.</div>';
+  } else if (st.visits && st.visits.state === 'error') {
+    vEl.innerHTML = `<div class="err-box">Could not read our visit counter right now: ${esc(st.visits.why || 'no reason given')}</div>`;
+  } else if (st.visits && st.visits.state === 'off') {
+    vEl.innerHTML = `<div class="off-box">Our visit counter is not connected: ${esc(st.visits.why || 'setup needed')}.</div>`;
+  } else {
+    vEl.innerHTML = '<div class="off-box">Our visit counter is not on the server yet.</div>';
+  }
 
   // ── Four tiles ────────────────────────────────────────────────────────────────
   const tile = (label, value, note) => `<div class="tile"><div class="label">${label}</div>${value}${note ? `<span class="note">${note}</span>` : ''}</div>`;
@@ -311,6 +375,7 @@ function render(d) {
       .concat(a ? [nf(w.visits), nf(w.aiVisits), nf(w.blogViews)] : [])
       .concat(s ? [su.has(w.to) ? nf(su.get(w.to)) : '·'] : []));
     document.getElementById('weeks').innerHTML = table(head, body, weeks.length - 1) +
+      (a ? '<div class="key">Visits here are Google Analytics: only people who accepted cookies. Our own counter, with everyone, has its own weeks in Every visit above.</div>' : '') +
       (!a ? '<div class="key">Visits, AI tools and blog views join this table once Google Analytics is connected.</div>' : '');
   } else {
     document.getElementById('weeks').innerHTML = '<div class="off-box">Nothing connected yet.</div>';
@@ -318,6 +383,8 @@ function render(d) {
 
   // ── What the numbers say ────────────────────────────────────────────────────
   const tell = [];
+  if (v && v.since) tell.push(`Our own counter saw ${plural(v.last24h.visits, 'visit', 'visits')} in the last 24 hours, cookies accepted or not` +
+    (v.last24h.aiVisits ? `, ${nf(v.last24h.aiVisits)} of them from AI tools like ChatGPT.` : '.'));
   if (g && g.topSearches.length) {
     const t = g.topSearches[0];
     tell.push(`The search that brought the most clicks from Google was "${t.search}" (${plural(t.clicks, 'click', 'clicks')}, shown ${nf(t.impressions)} times).`);
