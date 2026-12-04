@@ -923,6 +923,83 @@
    "private": false,
    "channel": "qa-guru",
    "link": "https://standupeightx.slack.com/archives/C0BF7HWC31P/p1796362156162869"
+  },
+  {
+   "id": "1796385509.010039-128db0d1",
+   "date": "2026-12-04",
+   "person": "Bilal Ghaffar",
+   "product": "Marketing",
+   "item": "PR outreach and short video script ideas for next week",
+   "status": "planned",
+   "private": false,
+   "channel": "qa-guru",
+   "link": "https://standupeightx.slack.com/archives/C0BF7HWC31P/p1796385509010039"
+  },
+  {
+   "id": "1796385509.010039-3cdbea0c",
+   "date": "2026-12-04",
+   "person": "Bilal Ghaffar",
+   "product": "QA Guru",
+   "item": "Finish report UI release: backend access protections, scan budgets, Fast/Full validation",
+   "status": "doing",
+   "private": false,
+   "channel": "qa-guru",
+   "link": "https://standupeightx.slack.com/archives/C0BF7HWC31P/p1796385509010039"
+  },
+  {
+   "id": "1796385509.010039-58e5948a",
+   "date": "2026-12-04",
+   "person": "Bilal Ghaffar",
+   "product": "QA Guru",
+   "item": "Prepare recommendation aligning free tier offer with ad promise",
+   "status": "planned",
+   "private": false,
+   "channel": "qa-guru",
+   "link": "https://standupeightx.slack.com/archives/C0BF7HWC31P/p1796385509010039"
+  },
+  {
+   "id": "1796385509.010039-f7109bf6",
+   "date": "2026-12-04",
+   "person": "Bilal Ghaffar",
+   "product": "QA Guru",
+   "item": "Build external customer flow with account verification and report status emails",
+   "status": "doing",
+   "private": false,
+   "channel": "qa-guru",
+   "link": "https://standupeightx.slack.com/archives/C0BF7HWC31P/p1796385509010039"
+  },
+  {
+   "id": "1796387195.329889-0734103b",
+   "date": "2026-12-04",
+   "person": "Bilal Ghaffar",
+   "product": "QA Guru",
+   "item": "Matched new signups against session recordings and scan records",
+   "status": "done",
+   "private": true,
+   "channel": "qa-guru",
+   "link": "https://standupeightx.slack.com/archives/C0BF7HWC31P/p1796387195329889"
+  },
+  {
+   "id": "1796387195.329889-c96e4c8f",
+   "date": "2026-12-04",
+   "person": "Bilal Ghaffar",
+   "product": "QA Guru",
+   "item": "Send personalised free QA review invitations; waiting on restored email tool access",
+   "status": "blocked",
+   "private": false,
+   "channel": "qa-guru",
+   "link": "https://standupeightx.slack.com/archives/C0BF7HWC31P/p1796387195329889"
+  },
+  {
+   "id": "1796405561.902029-53708ee9",
+   "date": "2026-12-04",
+   "person": "Ambar W",
+   "product": "Conscious Labs",
+   "item": "Delete an unneeded workflow that could not be removed from another account",
+   "status": "planned",
+   "private": false,
+   "channel": "conscious-ai",
+   "link": "https://standupeightx.slack.com/archives/C07S9C4Q1N3/p1796405561902029?thread_ts=1796392831.200679&cid=C07S9C4Q1N3"
   }
  ],
  "runs": [
@@ -1015,10 +1092,20 @@
    "at": "2026-12-04T11:30:06Z",
    "messages": 0,
    "usage": null
+  },
+  {
+   "at": "2026-12-04T19:41:28Z",
+   "messages": 5,
+   "usage": {
+    "model": "claude-opus-5-5",
+    "input_tokens": 2177,
+    "output_tokens": 827,
+    "est_usd": 0.0252
+   }
   }
  ],
- "read_until": 1796383802.260923,
- "updated": "2026-12-04T11:30:06Z",
+ "read_until": 1796413277.0612466,
+ "updated": "2026-12-04T19:41:28Z",
  "channels": {
   "read": [
    "conscious-labs",
