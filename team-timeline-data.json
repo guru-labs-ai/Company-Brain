@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-03T11:56:54Z",
- "today": "2026-12-03",
+ "updated": "2026-12-04T05:53:34Z",
+ "today": "2026-12-04",
  "board_url": "https://standupeightx.slack.com/lists/T071T4U984F/F0CH74LRCTY",
  "tasks": [
   {
@@ -616,28 +616,10 @@
    "hours": 0.5
   },
   {
-   "id": "Rec0CKD49A67L",
-   "task": "conscious-labs.ai live, plus .si coming-soon redirect",
-   "product": "Conscious Labs",
-   "status": "doing",
-   "type": "build",
-   "urgent": false,
-   "owner": [
-    "Mubashir"
-   ],
-   "created": "2026-11-19",
-   "due": "2026-12-01",
-   "done_on": null,
-   "week_of": "2026-11-30",
-   "when": "this_week",
-   "carried": 1,
-   "hours": 10
-  },
-  {
    "id": "Rec0CLS5B6J8H",
    "task": "AI Sponsor D3: small-model comparison on the 96 test conversations, with Mariam",
    "product": "AI Sponsor",
-   "status": "to_do",
+   "status": "doing",
    "type": "research",
    "urgent": false,
    "owner": [
@@ -649,13 +631,13 @@
    "week_of": "2026-11-30",
    "when": "this_week",
    "carried": 0,
-   "hours": 6
+   "hours": 4
   },
   {
    "id": "Rec0CMDGNEU6P",
    "task": "DRM: weekly Stripe check",
    "product": "DRM",
-   "status": "to_do",
+   "status": "done",
    "type": "admin",
    "urgent": false,
    "owner": [
@@ -663,7 +645,7 @@
    ],
    "created": "2026-11-27",
    "due": "2026-12-04",
-   "done_on": null,
+   "done_on": "2026-12-04",
    "week_of": "2026-11-30",
    "when": "this_week",
    "carried": 0,
@@ -685,7 +667,7 @@
    "week_of": "2026-11-30",
    "when": "this_week",
    "carried": 0,
-   "hours": 3
+   "hours": 1.5
   },
   {
    "id": "Rec0CMJKKPGCQ",
@@ -718,8 +700,8 @@
    "created": "2026-11-24",
    "due": "2026-12-11",
    "done_on": null,
-   "week_of": "2026-11-30",
-   "when": "this_week",
+   "week_of": null,
+   "when": "later",
    "carried": 1,
    "hours": 6
   },
@@ -742,6 +724,24 @@
    "hours": 8
   },
   {
+   "id": "Rec0CPGLDP5JM",
+   "task": "DRM: weekly Stripe check",
+   "product": "DRM",
+   "status": "to_do",
+   "type": "admin",
+   "urgent": false,
+   "owner": [
+    "Mubashir"
+   ],
+   "created": "2026-12-04",
+   "due": "2026-12-11",
+   "done_on": null,
+   "week_of": "2026-12-07",
+   "when": "next_week",
+   "carried": 0,
+   "hours": null
+  },
+  {
    "id": "Rec0CLEG8V4JD",
    "task": "guru-labs.ai page for 1 Jan, with Ambar (not before 1 Jan)",
    "product": "Conscious Labs",
@@ -758,6 +758,24 @@
    "when": "later",
    "carried": 0,
    "hours": 1
+  },
+  {
+   "id": "Rec0CPE6F66MP",
+   "task": "AI Sponsor: fewer Neon wake-ups (batch the visit counter writes)",
+   "product": "AI Sponsor",
+   "status": "to_do",
+   "type": "build",
+   "urgent": false,
+   "owner": [
+    "Mubashir"
+   ],
+   "created": "2026-12-03",
+   "due": "2027-03-31",
+   "done_on": null,
+   "week_of": null,
+   "when": "later",
+   "carried": 0,
+   "hours": 2
   },
   {
    "id": "Rec0CM712BREU",
@@ -811,7 +829,7 @@
    "week_of": "2026-11-30",
    "when": "this_week",
    "carried": 0,
-   "hours": 1
+   "hours": 2
   },
   {
    "id": "Rec0CK730H70T",
@@ -844,8 +862,8 @@
    "created": "2026-11-23",
    "due": null,
    "done_on": null,
-   "week_of": "2026-11-30",
-   "when": "this_week",
+   "week_of": null,
+   "when": "later",
    "carried": 1,
    "hours": 4
   },
@@ -865,7 +883,7 @@
    "week_of": "2026-11-30",
    "when": "this_week",
    "carried": 2,
-   "hours": 3
+   "hours": 5
   },
   {
    "id": "Rec0CKF6HBHGR",
@@ -880,8 +898,8 @@
    "created": "2026-11-19",
    "due": null,
    "done_on": null,
-   "week_of": "2026-11-30",
-   "when": "this_week",
+   "week_of": null,
+   "when": "later",
    "carried": 2,
    "hours": 2
   },
@@ -901,7 +919,7 @@
    "week_of": "2026-11-30",
    "when": "this_week",
    "carried": 2,
-   "hours": 6
+   "hours": 2
   },
   {
    "id": "Rec0CK7310LHH",
@@ -920,6 +938,24 @@
    "when": "later",
    "carried": 0,
    "hours": 3
+  },
+  {
+   "id": "Rec0CKD49A67L",
+   "task": "conscious-labs.ai live, plus .si coming-soon redirect",
+   "product": "Conscious Labs",
+   "status": "blocked",
+   "type": "build",
+   "urgent": false,
+   "owner": [
+    "Mubashir"
+   ],
+   "created": "2026-11-19",
+   "due": null,
+   "done_on": null,
+   "week_of": null,
+   "when": "later",
+   "carried": 1,
+   "hours": 10
   },
   {
    "id": "Rec0CKD49SE5Q",
