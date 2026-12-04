@@ -758,6 +758,171 @@
    "private": false,
    "channel": "ai-sponsor",
    "link": "https://standupeightx.slack.com/archives/C0B2BEYJBAN/p1796318064077959"
+  },
+  {
+   "id": "1796338574.391519-6d8b947c",
+   "date": "2026-12-03",
+   "person": "mubashir",
+   "product": "QA Guru",
+   "item": "Reviewed two Self Healing database checks with Bilal and recommended approving both",
+   "status": "done",
+   "private": false,
+   "channel": "qa-guru",
+   "link": "https://standupeightx.slack.com/archives/C0BF7HWC31P/p1796338574391519?thread_ts=1796155952.902799&cid=C0BF7HWC31P"
+  },
+  {
+   "id": "1796338801.691559-0018b0c7",
+   "date": "2026-12-03",
+   "person": "Bilal Ghaffar",
+   "product": "QA Guru",
+   "item": "Check analytics tracking coverage for the internal app hostname",
+   "status": "planned",
+   "private": false,
+   "channel": "qa-guru",
+   "link": "https://standupeightx.slack.com/archives/C0BF7HWC31P/p1796338801691559"
+  },
+  {
+   "id": "1796338801.691559-1290ec95",
+   "date": "2026-12-03",
+   "person": "Bilal Ghaffar",
+   "product": "QA Guru",
+   "item": "Reviewed customer installs, subscriptions, runs and website analytics for 2–3 December",
+   "status": "done",
+   "private": false,
+   "channel": "qa-guru",
+   "link": "https://standupeightx.slack.com/archives/C0BF7HWC31P/p1796338801691559"
+  },
+  {
+   "id": "1796338801.691559-272582d6",
+   "date": "2026-12-03",
+   "person": "Bilal Ghaffar",
+   "product": "QA Guru",
+   "item": "Documented Audos support answers and updated Self Healing validation plan and controls",
+   "status": "done",
+   "private": false,
+   "channel": "qa-guru",
+   "link": "https://standupeightx.slack.com/archives/C0BF7HWC31P/p1796338801691559"
+  },
+  {
+   "id": "1796338801.691559-6e380151",
+   "date": "2026-12-03",
+   "person": "Bilal Ghaffar",
+   "product": "QA Guru",
+   "item": "Investigated new paid social signup by matching session recording to account creation",
+   "status": "done",
+   "private": false,
+   "channel": "qa-guru",
+   "link": "https://standupeightx.slack.com/archives/C0BF7HWC31P/p1796338801691559"
+  },
+  {
+   "id": "1796338801.691559-a4903a59",
+   "date": "2026-12-03",
+   "person": "Bilal Ghaffar",
+   "product": "QA Guru",
+   "item": "Cross-checked internal QA run findings and journey coverage against Replay reports",
+   "status": "done",
+   "private": false,
+   "channel": "qa-guru",
+   "link": "https://standupeightx.slack.com/archives/C0BF7HWC31P/p1796338801691559"
+  },
+  {
+   "id": "1796338801.691559-d0ed549e",
+   "date": "2026-12-03",
+   "person": "Bilal Ghaffar",
+   "product": "QA Guru",
+   "item": "Updated Replay usage cost tracker through 2 December",
+   "status": "done",
+   "private": true,
+   "channel": "qa-guru",
+   "link": "https://standupeightx.slack.com/archives/C0BF7HWC31P/p1796338801691559"
+  },
+  {
+   "id": "1796342490.569589-35c1577f",
+   "date": "2026-12-03",
+   "person": "mubashir",
+   "product": "AI Sponsor",
+   "item": "Added batching of visit counter database writes to backlog for end of Q1",
+   "status": "done",
+   "private": false,
+   "channel": "ai-sponsor",
+   "link": "https://standupeightx.slack.com/archives/C0B2BEYJBAN/p1796342490569589?thread_ts=1796339897.633819&cid=C0B2BEYJBAN"
+  },
+  {
+   "id": "1796342706.737569-df654f1e",
+   "date": "2026-12-03",
+   "person": "mubashir",
+   "product": "AI Sponsor",
+   "item": "Flagged that AI model credit no longer tops up automatically and is running low",
+   "status": "done",
+   "private": true,
+   "channel": "ai-sponsor",
+   "link": "https://standupeightx.slack.com/archives/C0B2BEYJBAN/p1796342706737569"
+  },
+  {
+   "id": "1796354053.160119-2b5eb3af",
+   "date": "2026-12-03",
+   "person": "Bilal Ghaffar",
+   "product": "QA Guru",
+   "item": "Confirm behavior and usage of the five new email signups from the ad",
+   "status": "planned",
+   "private": false,
+   "channel": "qa-guru",
+   "link": "https://standupeightx.slack.com/archives/C0BF7HWC31P/p1796354053160119"
+  },
+  {
+   "id": "1796354053.160119-7609715a",
+   "date": "2026-12-03",
+   "person": "matt",
+   "product": "QA Guru",
+   "item": "Launched new self-made ad that brought five email signups in first day",
+   "status": "done",
+   "private": false,
+   "channel": "qa-guru",
+   "link": "https://standupeightx.slack.com/archives/C0BF7HWC31P/p1796354053160119"
+  },
+  {
+   "id": "1796358144.631209-3dbf8b28",
+   "date": "2026-12-03",
+   "person": "Bilal Ghaffar",
+   "product": "QA Guru",
+   "item": "Write simple short video ad scripts on top risks of AI-built apps",
+   "status": "planned",
+   "private": false,
+   "channel": "qa-guru",
+   "link": "https://standupeightx.slack.com/archives/C0BF7HWC31P/p1796358144631209"
+  },
+  {
+   "id": "1796358144.631209-64d25be1",
+   "date": "2026-12-03",
+   "person": "Bilal Ghaffar",
+   "product": "QA Guru",
+   "item": "Start using PR agent next week to seek B2B industry press coverage",
+   "status": "planned",
+   "private": false,
+   "channel": "qa-guru",
+   "link": "https://standupeightx.slack.com/archives/C0BF7HWC31P/p1796358144631209"
+  },
+  {
+   "id": "1796358144.631209-b8adb6bd",
+   "date": "2026-12-03",
+   "person": "matt",
+   "product": "QA Guru",
+   "item": "Find a creator to film short video ads and get AI video versions made",
+   "status": "planned",
+   "private": false,
+   "channel": "qa-guru",
+   "link": "https://standupeightx.slack.com/archives/C0BF7HWC31P/p1796358144631209"
+  },
+  {
+   "id": "1796362156.162869-8572b54e",
+   "date": "2026-12-04",
+   "person": "Bilal Ghaffar",
+   "product": "QA Guru",
+   "item": "Email new signups offering a free one-on-one expert review call",
+   "status": "planned",
+   "private": false,
+   "channel": "qa-guru",
+   "link": "https://standupeightx.slack.com/archives/C0BF7HWC31P/p1796362156162869"
   }
  ],
  "runs": [
@@ -835,10 +1000,20 @@
     "output_tokens": 199,
     "est_usd": 0.0101
    }
+  },
+  {
+   "at": "2026-12-04T05:53:57Z",
+   "messages": 20,
+   "usage": {
+    "model": "claude-opus-5-5",
+    "input_tokens": 3733,
+    "output_tokens": 1642,
+    "est_usd": 0.0478
+   }
   }
  ],
- "read_until": 1796335468.1091383,
- "updated": "2026-12-03T22:04:34Z",
+ "read_until": 1796363613.037721,
+ "updated": "2026-12-04T05:53:57Z",
  "channels": {
   "read": [
    "conscious-labs",
