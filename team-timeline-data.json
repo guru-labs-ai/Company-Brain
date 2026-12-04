@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-04T05:53:34Z",
+ "updated": "2026-12-04T22:28:46Z",
  "today": "2026-12-04",
  "board_url": "https://standupeightx.slack.com/lists/T071T4U984F/F0CH74LRCTY",
  "tasks": [
@@ -508,10 +508,28 @@
    "hours": 17
   },
   {
+   "id": "Rec0CP5JMCDUP",
+   "task": "AI search check (ChatGPT, Gemini, Claude, Bing)",
+   "product": "AI Sponsor",
+   "status": "done",
+   "type": "research",
+   "urgent": false,
+   "owner": [
+    "Mariam"
+   ],
+   "created": "2026-12-04",
+   "due": null,
+   "done_on": "2026-12-03",
+   "week_of": "2026-11-30",
+   "when": "",
+   "carried": 0,
+   "hours": null
+  },
+  {
    "id": "Rec0CL6GN3YG6",
    "task": "Analyse and create a report from AI Sponsor survey",
    "product": "AI Sponsor",
-   "status": "to_do",
+   "status": "done",
    "type": "research",
    "urgent": false,
    "owner": [
@@ -519,17 +537,35 @@
    ],
    "created": "2026-11-23",
    "due": null,
-   "done_on": null,
+   "done_on": "2026-11-30",
    "week_of": "2026-11-30",
    "when": "this_week",
    "carried": 2,
    "hours": null
   },
   {
+   "id": "Rec0CPFMB7FTP",
+   "task": "Business Debtors Anonymous blog post, plus Google indexing check of all posts",
+   "product": "AI Sponsor",
+   "status": "done",
+   "type": "content",
+   "urgent": false,
+   "owner": [
+    "Mariam"
+   ],
+   "created": "2026-12-04",
+   "due": null,
+   "done_on": "2026-12-03",
+   "week_of": "2026-11-30",
+   "when": "",
+   "carried": 0,
+   "hours": null
+  },
+  {
    "id": "Rec0CMJ3X49JL",
    "task": "Explore an AI agent that does Adaeze's WhatsApp group outreach",
    "product": "AI Sponsor",
-   "status": "to_do",
+   "status": "done",
    "type": "research",
    "urgent": false,
    "owner": [
@@ -537,10 +573,46 @@
    ],
    "created": "2026-11-24",
    "due": null,
-   "done_on": null,
+   "done_on": "2026-11-30",
    "week_of": "2026-11-30",
    "when": "this_week",
    "carried": 1,
+   "hours": null
+  },
+  {
+   "id": "Rec0CQFBF1BNU",
+   "task": "Removed the Audos tracking script from the homepage and sign-up page",
+   "product": "AI Sponsor",
+   "status": "done",
+   "type": "build",
+   "urgent": false,
+   "owner": [
+    "Mariam"
+   ],
+   "created": "2026-12-04",
+   "due": null,
+   "done_on": "2026-12-03",
+   "week_of": "2026-11-30",
+   "when": "",
+   "carried": 0,
+   "hours": null
+  },
+  {
+   "id": "Rec0CPK1GM02J",
+   "task": "WhatsApp number safety check after Twilio closed the account",
+   "product": "AI Sponsor",
+   "status": "done",
+   "type": "research",
+   "urgent": false,
+   "owner": [
+    "Mariam"
+   ],
+   "created": "2026-12-04",
+   "due": null,
+   "done_on": "2026-12-03",
+   "week_of": "2026-11-30",
+   "when": "",
+   "carried": 0,
    "hours": null
   },
   {

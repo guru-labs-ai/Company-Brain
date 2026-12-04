@@ -11,7 +11,7 @@
   "Rec0CND5FV8FP",
   "Rec0CNJ8KHK9Q"
  ],
- "friday": "2026-11-27",
+ "friday": "2026-12-04",
  "monday": "2026-11-30",
  "morning": "2026-12-04",
  "people": {
@@ -351,6 +351,12 @@
    ],
    "w": []
   },
+  "Rec0CP5JMCDUP": {
+   "o": [
+    "U0B8NJSJYQH"
+   ],
+   "w": []
+  },
   "Rec0CP6LERD28": {
    "o": [
     "U0C2N5EE6EM"
@@ -369,12 +375,46 @@
    ],
    "w": []
   },
+  "Rec0CPFMB7FTP": {
+   "o": [
+    "U0B8NJSJYQH"
+   ],
+   "w": []
+  },
   "Rec0CPGLDP5JM": {
    "o": [
     "U08V21E9Q8Z"
    ],
    "w": []
+  },
+  "Rec0CPK1GM02J": {
+   "o": [
+    "U0B8NJSJYQH"
+   ],
+   "w": []
+  },
+  "Rec0CQFBF1BNU": {
+   "o": [
+    "U0B8NJSJYQH"
+   ],
+   "w": []
   }
  },
+ "reported": [
+  "Rec0CL6GN3YG6",
+  "Rec0CMDGNEU6P",
+  "Rec0CMJ3X49JL",
+  "Rec0CN0Q3P0VB",
+  "Rec0CND5FGQCV",
+  "Rec0CNGDTALQN",
+  "Rec0CNGF19D54",
+  "Rec0CNJ7BPXBL",
+  "Rec0CNLARAE49",
+  "Rec0CP5JMCDUP",
+  "Rec0CPCPR81A4",
+  "Rec0CPFMB7FTP",
+  "Rec0CPK1GM02J",
+  "Rec0CQFBF1BNU"
+ ],
  "rolled": "2026-11-30"
 }
