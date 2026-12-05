@@ -1,21 +1,21 @@
 {
-  "generated_at": "2026-12-04T19:55:13.298759+00:00",
+  "generated_at": "2026-12-05T01:03:29.738159+00:00",
   "sources": {
     "slack_items": 91,
-    "team_board": 54,
+    "team_board": 58,
     "clickup": 73,
     "clickup_left_out": 291
   },
   "two_week": {
     "from": "2026-11-23",
     "to": "2026-12-06",
-    "done": 20,
-    "open": 59
+    "done": 26,
+    "open": 57
   },
   "monthly": {
     "from": "2026-11-09",
     "to": "2026-12-06",
-    "done": 30,
-    "new": 92
+    "done": 36,
+    "new": 96
   }
 }
