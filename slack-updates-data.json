@@ -1000,6 +1000,50 @@
    "private": false,
    "channel": "conscious-ai",
    "link": "https://standupeightx.slack.com/archives/C07S9C4Q1N3/p1796405561902029?thread_ts=1796392831.200679&cid=C07S9C4Q1N3"
+  },
+  {
+   "id": "1796573947.454009-e4095596",
+   "date": "2026-12-06",
+   "person": "Bilal Ghaffar",
+   "product": "QA Guru",
+   "item": "Compiled weekly metrics report on subscriptions, receipts, installations and QA activity",
+   "status": "done",
+   "private": true,
+   "channel": "qa-guru",
+   "link": "https://standupeightx.slack.com/archives/C0BF7HWC31P/p1796573947454009"
+  },
+  {
+   "id": "1796574082.580739-69032ae7",
+   "date": "2026-12-06",
+   "person": "Bilal Ghaffar",
+   "product": "QA Guru",
+   "item": "Updated customer tracker to record external signups separately from Agent Store customers",
+   "status": "done",
+   "private": false,
+   "channel": "qa-guru",
+   "link": "https://standupeightx.slack.com/archives/C0BF7HWC31P/p1796574082580739"
+  },
+  {
+   "id": "1796574082.580739-c3adf38c",
+   "date": "2026-12-06",
+   "person": "Bilal Ghaffar",
+   "product": "QA Guru",
+   "item": "Compiled report of external signups and completed audits for the week",
+   "status": "done",
+   "private": true,
+   "channel": "qa-guru",
+   "link": "https://standupeightx.slack.com/archives/C0BF7HWC31P/p1796574082580739"
+  },
+  {
+   "id": "1796574082.580739-d5b64ff2",
+   "date": "2026-12-06",
+   "person": "Bilal Ghaffar",
+   "product": "QA Guru",
+   "item": "Verify audit account ownership and signup-to-run conversion for external users",
+   "status": "planned",
+   "private": false,
+   "channel": "qa-guru",
+   "link": "https://standupeightx.slack.com/archives/C0BF7HWC31P/p1796574082580739"
   }
  ],
  "runs": [
@@ -1142,10 +1186,20 @@
    "at": "2026-12-06T11:45:42Z",
    "messages": 0,
    "usage": null
+  },
+  {
+   "at": "2026-12-06T19:13:14Z",
+   "messages": 2,
+   "usage": {
+    "model": "claude-opus-5-5",
+    "input_tokens": 2635,
+    "output_tokens": 544,
+    "est_usd": 0.0214
+   }
   }
  ],
- "read_until": 1796557540.5738797,
- "updated": "2026-12-06T11:45:42Z",
+ "read_until": 1796584385.848477,
+ "updated": "2026-12-06T19:13:14Z",
  "channels": {
   "read": [
    "conscious-labs",
