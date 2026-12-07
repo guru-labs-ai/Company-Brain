@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-04T22:28:46Z",
- "today": "2026-12-04",
+ "updated": "2026-12-07T11:14:16Z",
+ "today": "2026-12-07",
  "board_url": "https://standupeightx.slack.com/lists/T071T4U984F/F0CH74LRCTY",
  "tasks": [
   {
@@ -34,9 +34,9 @@
    "created": "2026-12-01",
    "due": "2026-12-03",
    "done_on": null,
-   "week_of": "2026-11-30",
+   "week_of": "2026-12-07",
    "when": "this_week",
-   "carried": 0,
+   "carried": 1,
    "hours": 2
   },
   {
@@ -70,9 +70,9 @@
    "created": "2026-12-03",
    "due": "2026-12-04",
    "done_on": null,
-   "week_of": "2026-11-30",
+   "week_of": "2026-12-07",
    "when": "this_week",
-   "carried": 0,
+   "carried": 1,
    "hours": 1
   },
   {
@@ -89,7 +89,7 @@
    "due": "2026-12-08",
    "done_on": null,
    "week_of": "2026-12-07",
-   "when": "next_week",
+   "when": "this_week",
    "carried": 0,
    "hours": 1
   },
@@ -107,7 +107,7 @@
    "due": "2026-12-11",
    "done_on": null,
    "week_of": "2026-12-07",
-   "when": "next_week",
+   "when": "this_week",
    "carried": 0,
    "hours": 3
   },
@@ -125,7 +125,7 @@
    "due": "2026-12-11",
    "done_on": null,
    "week_of": "2026-12-07",
-   "when": "next_week",
+   "when": "this_week",
    "carried": 0,
    "hours": 6
   },
@@ -161,7 +161,7 @@
    "due": "2026-12-11",
    "done_on": null,
    "week_of": "2026-12-07",
-   "when": "next_week",
+   "when": "this_week",
    "carried": 0,
    "hours": 3
   },
@@ -412,9 +412,9 @@
    "created": "2026-12-01",
    "due": null,
    "done_on": null,
-   "week_of": "2026-11-30",
+   "week_of": "2026-12-07",
    "when": "this_week",
-   "carried": 0,
+   "carried": 1,
    "hours": 0.5
   },
   {
@@ -448,9 +448,9 @@
    "created": "2026-11-29",
    "due": "2026-11-30",
    "done_on": null,
-   "week_of": "2026-11-30",
+   "week_of": "2026-12-07",
    "when": "this_week",
-   "carried": 0,
+   "carried": 1,
    "hours": 1
   },
   {
@@ -466,9 +466,9 @@
    "created": "2026-11-29",
    "due": "2026-12-02",
    "done_on": null,
-   "week_of": "2026-11-30",
+   "week_of": "2026-12-07",
    "when": "this_week",
-   "carried": 0,
+   "carried": 1,
    "hours": 6
   },
   {
@@ -484,9 +484,9 @@
    "created": "2026-11-29",
    "due": "2026-12-04",
    "done_on": null,
-   "week_of": "2026-11-30",
+   "week_of": "2026-12-07",
    "when": "this_week",
-   "carried": 0,
+   "carried": 1,
    "hours": 1
   },
   {
@@ -502,9 +502,9 @@
    "created": "2026-11-25",
    "due": "2026-12-14",
    "done_on": null,
-   "week_of": "2026-11-30",
+   "week_of": "2026-12-07",
    "when": "this_week",
-   "carried": 1,
+   "carried": 2,
    "hours": 17
   },
   {
@@ -700,9 +700,9 @@
    "created": "2026-11-24",
    "due": "2026-12-04",
    "done_on": null,
-   "week_of": "2026-11-30",
+   "week_of": "2026-12-07",
    "when": "this_week",
-   "carried": 0,
+   "carried": 1,
    "hours": 4
   },
   {
@@ -736,9 +736,9 @@
    "created": "2026-11-19",
    "due": "2026-12-04",
    "done_on": null,
-   "week_of": "2026-11-30",
+   "week_of": "2026-12-07",
    "when": "this_week",
-   "carried": 0,
+   "carried": 1,
    "hours": 1.5
   },
   {
@@ -754,8 +754,8 @@
    "created": "2026-11-24",
    "due": "2026-12-11",
    "done_on": null,
-   "week_of": null,
-   "when": "later",
+   "week_of": "2026-12-07",
+   "when": "this_week",
    "carried": 0,
    "hours": 8
   },
@@ -772,8 +772,8 @@
    "created": "2026-11-24",
    "due": "2026-12-11",
    "done_on": null,
-   "week_of": null,
-   "when": "later",
+   "week_of": "2026-12-07",
+   "when": "this_week",
    "carried": 1,
    "hours": 6
   },
@@ -790,8 +790,8 @@
    "created": "2026-11-24",
    "due": "2026-12-11",
    "done_on": null,
-   "week_of": null,
-   "when": "later",
+   "week_of": "2026-12-07",
+   "when": "this_week",
    "carried": 0,
    "hours": 8
   },
@@ -809,7 +809,7 @@
    "due": "2026-12-11",
    "done_on": null,
    "week_of": "2026-12-07",
-   "when": "next_week",
+   "when": "this_week",
    "carried": 0,
    "hours": null
   },
@@ -952,9 +952,9 @@
    "created": "2026-11-19",
    "due": null,
    "done_on": null,
-   "week_of": "2026-11-30",
+   "week_of": "2026-12-07",
    "when": "this_week",
-   "carried": 2,
+   "carried": 3,
    "hours": 5
   },
   {
@@ -988,9 +988,9 @@
    "created": "2026-11-19",
    "due": null,
    "done_on": null,
-   "week_of": "2026-11-30",
+   "week_of": "2026-12-07",
    "when": "this_week",
-   "carried": 2,
+   "carried": 3,
    "hours": 2
   },
   {
