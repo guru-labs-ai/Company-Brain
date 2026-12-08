@@ -1044,6 +1044,17 @@
    "private": false,
    "channel": "qa-guru",
    "link": "https://standupeightx.slack.com/archives/C0BF7HWC31P/p1796574082580739"
+  },
+  {
+   "id": "1796745374.890329-d169bf49",
+   "date": "2026-12-08",
+   "person": "Mariam",
+   "product": "QA Guru",
+   "item": "Investigate automated test triggering unpaid signup alert again",
+   "status": "doing",
+   "private": false,
+   "channel": "realtime-alerts",
+   "link": "https://standupeightx.slack.com/archives/C0CANT8BT17/p1796745374890329?thread_ts=1796744823.834829&cid=C0CANT8BT17"
   }
  ],
  "runs": [
@@ -1226,10 +1237,20 @@
    "at": "2026-12-08T11:51:19Z",
    "messages": 0,
    "usage": null
+  },
+  {
+   "at": "2026-12-08T22:19:14Z",
+   "messages": 4,
+   "usage": {
+    "model": "claude-opus-5-5",
+    "input_tokens": 1218,
+    "output_tokens": 68,
+    "est_usd": 0.0062
+   }
   }
  ],
- "read_until": 1796730675.6565173,
- "updated": "2026-12-08T11:51:19Z",
+ "read_until": 1796768347.7277915,
+ "updated": "2026-12-08T22:19:14Z",
  "channels": {
   "read": [
    "conscious-labs",
