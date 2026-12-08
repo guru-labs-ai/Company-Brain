@@ -1055,6 +1055,160 @@
    "private": false,
    "channel": "realtime-alerts",
    "link": "https://standupeightx.slack.com/archives/C0CANT8BT17/p1796745374890329?thread_ts=1796744823.834829&cid=C0CANT8BT17"
+  },
+  {
+   "id": "1796769199.691159-12d14f1b",
+   "date": "2026-12-08",
+   "person": "Bilal Ghaffar",
+   "product": "QA Guru",
+   "item": "Updated Replay cost tracker with usage for 5 to 7 December",
+   "status": "done",
+   "private": true,
+   "channel": "qa-guru",
+   "link": "https://standupeightx.slack.com/archives/C0BF7HWC31P/p1796769199691159"
+  },
+  {
+   "id": "1796769199.691159-2a91c044",
+   "date": "2026-12-08",
+   "person": "Bilal Ghaffar",
+   "product": "QA Guru",
+   "item": "Checked billing and customer records, separating purchases, team tests and external registrations",
+   "status": "done",
+   "private": true,
+   "channel": "qa-guru",
+   "link": "https://standupeightx.slack.com/archives/C0BF7HWC31P/p1796769199691159"
+  },
+  {
+   "id": "1796769199.691159-3529eb5e",
+   "date": "2026-12-08",
+   "person": "Bilal Ghaffar",
+   "product": "QA Guru",
+   "item": "Saved and verified improved client with clearer execution, delivery and coverage states",
+   "status": "done",
+   "private": false,
+   "channel": "qa-guru",
+   "link": "https://standupeightx.slack.com/archives/C0BF7HWC31P/p1796769199691159"
+  },
+  {
+   "id": "1796769199.691159-3eb77fb5",
+   "date": "2026-12-08",
+   "person": "Bilal Ghaffar",
+   "product": "QA Guru",
+   "item": "Restored Mailroom access and sent personalised emails to 19 external users",
+   "status": "done",
+   "private": false,
+   "channel": "qa-guru",
+   "link": "https://standupeightx.slack.com/archives/C0BF7HWC31P/p1796769199691159"
+  },
+  {
+   "id": "1796769199.691159-425ac36e",
+   "date": "2026-12-08",
+   "person": "Bilal Ghaffar",
+   "product": "QA Guru",
+   "item": "Recovered 15 saved browser findings for a test report and verified exports",
+   "status": "done",
+   "private": false,
+   "channel": "qa-guru",
+   "link": "https://standupeightx.slack.com/archives/C0BF7HWC31P/p1796769199691159"
+  },
+  {
+   "id": "1796769199.691159-774b155f",
+   "date": "2026-12-08",
+   "person": "Bilal Ghaffar",
+   "product": "QA Guru",
+   "item": "Implemented and tested free check recovery for connection loss, refresh and retries",
+   "status": "done",
+   "private": false,
+   "channel": "qa-guru",
+   "link": "https://standupeightx.slack.com/archives/C0BF7HWC31P/p1796769199691159"
+  },
+  {
+   "id": "1796769199.691159-8843f297",
+   "date": "2026-12-08",
+   "person": "Bilal Ghaffar",
+   "product": "QA Guru",
+   "item": "Improving blocked start explanations, audit evidence and Fast/Full selection copy",
+   "status": "doing",
+   "private": false,
+   "channel": "qa-guru",
+   "link": "https://standupeightx.slack.com/archives/C0BF7HWC31P/p1796769199691159"
+  },
+  {
+   "id": "1796769199.691159-8fcf7edf",
+   "date": "2026-12-08",
+   "person": "Bilal Ghaffar",
+   "product": "QA Guru",
+   "item": "Matched external users to audit runs and investigated report stuck on reconnecting",
+   "status": "done",
+   "private": false,
+   "channel": "qa-guru",
+   "link": "https://standupeightx.slack.com/archives/C0BF7HWC31P/p1796769199691159"
+  },
+  {
+   "id": "1796769199.691159-bccdee61",
+   "date": "2026-12-08",
+   "person": "Bilal Ghaffar",
+   "product": "QA Guru",
+   "item": "Browser testing of DRM check blocked by paused test occupying run slot",
+   "status": "blocked",
+   "private": false,
+   "channel": "qa-guru",
+   "link": "https://standupeightx.slack.com/archives/C0BF7HWC31P/p1796769199691159"
+  },
+  {
+   "id": "1796769199.691159-bd65543d",
+   "date": "2026-12-08",
+   "person": "Bilal Ghaffar",
+   "product": "QA Guru",
+   "item": "Improved report overview layout, removed duplicate findings, added consistent severity colours",
+   "status": "done",
+   "private": false,
+   "channel": "qa-guru",
+   "link": "https://standupeightx.slack.com/archives/C0BF7HWC31P/p1796769199691159"
+  },
+  {
+   "id": "1796769199.691159-c1207ec6",
+   "date": "2026-12-08",
+   "person": "Bilal Ghaffar",
+   "product": "QA Guru",
+   "item": "Preparing recovery path and permanent lifecycle fix for run concurrency issue",
+   "status": "doing",
+   "private": false,
+   "channel": "qa-guru",
+   "link": "https://standupeightx.slack.com/archives/C0BF7HWC31P/p1796769199691159"
+  },
+  {
+   "id": "1796769199.691159-c89e2310",
+   "date": "2026-12-08",
+   "person": "Bilal Ghaffar",
+   "product": "QA Guru",
+   "item": "Track outreach replies and review bookings",
+   "status": "planned",
+   "private": false,
+   "channel": "qa-guru",
+   "link": "https://standupeightx.slack.com/archives/C0BF7HWC31P/p1796769199691159"
+  },
+  {
+   "id": "1796769199.691159-ca9b419f",
+   "date": "2026-12-08",
+   "person": "Bilal Ghaffar",
+   "product": "QA Guru",
+   "item": "Offered free one-to-one manual QA reviews with tailored follow-ups",
+   "status": "done",
+   "private": false,
+   "channel": "qa-guru",
+   "link": "https://standupeightx.slack.com/archives/C0BF7HWC31P/p1796769199691159"
+  },
+  {
+   "id": "1796769199.691159-e7689bed",
+   "date": "2026-12-08",
+   "person": "Bilal Ghaffar",
+   "product": "QA Guru",
+   "item": "Reviewed internal and external customer runs, saved reports, failures and subscription records",
+   "status": "done",
+   "private": false,
+   "channel": "qa-guru",
+   "link": "https://standupeightx.slack.com/archives/C0BF7HWC31P/p1796769199691159"
   }
  ],
  "runs": [
@@ -1247,10 +1401,20 @@
     "output_tokens": 68,
     "est_usd": 0.0062
    }
+  },
+  {
+   "at": "2026-12-08T23:30:22Z",
+   "messages": 1,
+   "usage": {
+    "model": "claude-opus-5-5",
+    "input_tokens": 1676,
+    "output_tokens": 1494,
+    "est_usd": 0.0366
+   }
   }
  ],
- "read_until": 1796768347.7277915,
- "updated": "2026-12-08T22:19:14Z",
+ "read_until": 1796772606.5443046,
+ "updated": "2026-12-08T23:30:22Z",
  "channels": {
   "read": [
    "conscious-labs",
