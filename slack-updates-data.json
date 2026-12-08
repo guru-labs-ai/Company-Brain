@@ -1216,10 +1216,15 @@
    "at": "2026-12-08T00:27:14Z",
    "messages": 0,
    "usage": null
+  },
+  {
+   "at": "2026-12-08T08:07:48Z",
+   "messages": 0,
+   "usage": null
   }
  ],
- "read_until": 1796689629.5495424,
- "updated": "2026-12-08T00:27:14Z",
+ "read_until": 1796717266.8298707,
+ "updated": "2026-12-08T08:07:48Z",
  "channels": {
   "read": [
    "conscious-labs",
