@@ -506,6 +506,124 @@ def morning(dry, monday=False, state=None):
     remember_blocked()
 
 
+# ---------------------------------------------------------------- Private reminders
+# Mariam, 10 Dec 2026: the one daily post in #team-board was not reaching people. So each owner
+# also gets ONE private message a day with only their own tasks: due on the next working day,
+# due today, and once when a task has just gone late. The same reminder is never sent twice for
+# the same due date; changing the due date starts fresh. Blocked tasks get no private reminder
+# (they wait on someone else and are in the channel post once, with the reason).
+# Tasks 3+ working days late go to Mariam privately, once each, so she can chase them; never to the channel.
+# Monday: anyone in TEAM with no open task on the board gets one nudge to add their work.
+MARIAM = "U0B8NJSJYQH"
+ESCALATE_AFTER = 3  # working days late before a task goes to Mariam
+TEAM = {"U0C2N5EE6EM": "Ambar", "U0C0L6UUAEL": "Ciza", "U08V21E9Q8Z": "Mubashir",
+        "U0ATG91C9V2": "Bilal", MARIAM: "Mariam"}  # not Matt: he gets no nudges
+FORM_URL = "https://standupeightx.slack.com/archives/C0CH3MMN469/p1794513795378169"  # the New task form message
+
+
+def next_workday(d):
+    n = d + timedelta(days=1)
+    while n.weekday() >= 5:
+        n += timedelta(days=1)
+    return n
+
+
+def workdays_late(due, t):
+    """Working days (Mon-Fri) after the due date, up to and including today."""
+    n, d = 0, due
+    while d < t:
+        d += timedelta(days=1)
+        if d.weekday() < 5:
+            n += 1
+    return n
+
+
+def dm(user, text, dry):
+    """One private message from the Team Board bot. True if it went out (or would, in a dry run)."""
+    if dry:
+        print(f"--- private message to {TEAM.get(user, user)}:\n{text}\n")
+        return True
+    try:
+        ch = call("conversations.open", {"users": user})["channel"]["id"]
+        call("chat.postMessage", {"channel": ch, "text": text, "unfurl_links": False, "unfurl_media": False})
+        print(f"private message sent to {TEAM.get(user, user)}")
+        return True
+    except SystemExit as e:  # call() exits on a Slack error; one person's failure must not stop the rest
+        print(f"private message to {TEAM.get(user, user)} failed: {e}")
+        return False
+
+
+def task_link(r):
+    return f"<{BOARD_URL}?record_id={r['id']}|{r['task']}>"
+
+
+def remind(dry, state, monday=False):
+    t = today_local()
+    nxt = next_workday(t)
+    all_rows = [r for r in rows() if r["task"]]
+    open_rows = [r for r in all_rows if r["status"] != "done"]
+    before = state.get("reminders", {})  # task id -> {"due": "YYYY-MM-DD", "sent": ["pre", "day", "late", "mariam"]}
+    after, pending, per_person, escalate = {}, {}, {}, []
+    for r in open_rows:
+        if not r["due"] or not r["owner"]:
+            continue
+        rec = before.get(r["id"])
+        sent = set(rec["sent"]) if rec and rec.get("due") == r["due"].isoformat() else set()
+        after[r["id"]] = {"due": r["due"].isoformat(), "sent": sorted(sent)}
+        kind = "late" if r["due"] < t else "day" if r["due"] == t else "pre" if r["due"] <= nxt else None
+        if kind and kind not in sent and r["status"] != "blocked":
+            for u in r["owner"]:
+                per_person.setdefault(u, {"late": [], "day": [], "pre": []})[kind].append(r)
+            pending.setdefault(r["id"], set()).add(kind)
+        if r["due"] < t and "mariam" not in sent and workdays_late(r["due"], t) >= ESCALATE_AFTER:
+            escalate.append(r)
+            pending.setdefault(r["id"], set()).add("mariam")
+    failed = set()
+    for u, k in per_person.items():
+        parts = [f":wave: *Your Team board reminders, {day(t)}*"]
+        if k["late"]:
+            parts.append("\n:red_circle: *Late*\n" + "\n".join(
+                f"• {task_link(r)}  (was due {day(r['due'])})" for r in sorted(k["late"], key=lambda r: r["due"])))
+        if k["day"]:
+            parts.append("\n:large_yellow_circle: *Due today*\n" + "\n".join(f"• {task_link(r)}" for r in k["day"]))
+        if k["pre"]:
+            head = "Due tomorrow" if nxt == t + timedelta(days=1) else f"Due by {day(nxt)}"
+            parts.append(f"\n:white_circle: *{head}*\n" + "\n".join(
+                f"• {task_link(r)}" + ("" if r["due"] == t + timedelta(days=1) else f"  ({day(r['due'])})")
+                for r in sorted(k["pre"], key=lambda r: r["due"])))
+        parts.append("\nFinished? Mark it Done on the board. Need more time? Change the due date there."
+                     f"\n<{BOARD_URL}|Open the Team board>")
+        if not dm(u, "\n".join(parts), dry):
+            failed.add(u)
+    if escalate:
+        lines = []
+        for r in sorted(escalate, key=lambda r: r["due"]):
+            extra = f"  ·  blocked: {blocked_reason(r)}" if r["status"] == "blocked" else ""
+            lines.append(f"• {who(r['owner'])}  {task_link(r)}  (was due {day(r['due'])}){extra}")
+        if not dm(MARIAM, f":rotating_light: *Late {ESCALATE_AFTER}+ working days, {day(t)}*\n"
+                  "Each task is listed here once, so you can chase it.\n" + "\n".join(lines), dry):
+            failed.add("mariam")
+    # Mark a reminder as sent only when it reached every owner (a failed one is tried again next day).
+    for rid, kinds in pending.items():
+        r = next(x for x in open_rows if x["id"] == rid)
+        ok = {kd for kd in kinds if (kd == "mariam" and "mariam" not in failed)
+              or (kd != "mariam" and not set(r["owner"]) & failed)}
+        after[rid]["sent"] = sorted(set(after[rid]["sent"]) | ok)
+    if monday and state.get("nudged") != t.isoformat():
+        busy = {u for r in open_rows for u in r["owner"]}
+        for u in TEAM:
+            if u not in busy:
+                dm(u, ":wave: You have no open tasks on the Team board this week. Please add what you are "
+                      "working on, so it shows in the Monday and Friday posts: "
+                      f"<{FORM_URL}|New task form>, or <{BOARD_URL}|add a row on the board>.", dry)
+        if not dry:
+            state["nudged"] = t.isoformat()
+    if not dry:
+        state["reminders"] = after
+    if not (per_person or escalate):
+        print("reminders: nothing to send today")
+
+
 # ---------------------------------------------------------------- Friday digest
 # Mariam, 30 Nov 2026: the Friday post should say "what moved on projects first", high level;
 # who did what and missing hours estimates come second. 23 Nov: no person-by-person list.
@@ -684,7 +802,8 @@ def auto(dry):
     """Run by the schedule every 15 minutes. GitHub starts scheduled runs hours late or skips them,
     so instead of one run per post, every run checks whether a post is due and not yet sent.
     Posts (Matt's time): Mon 9:00-17:00 new week, Tue-Fri 9:00-17:00 deadlines (skipped if the
-    window passes, a deadline post in the evening is no use), Fri 16:00 to end of Sat the Friday digest."""
+    window passes, a deadline post in the evening is no use), Fri 16:00 to end of Sat the Friday digest.
+    In the same weekday window: each owner's private reminders, once a day (10 Dec 2026)."""
     now = now_local()
     t, wd = now.date(), now.weekday()
     state = load_state()
@@ -695,6 +814,10 @@ def auto(dry):
         if state.get(key) != t.isoformat():
             morning(dry, monday=(wd == 0), state=state)
             state[key] = t.isoformat()
+            save_state(state, dry)
+        if state.get("reminded") != t.isoformat():  # private reminders, once a day (10 Dec 2026)
+            remind(dry, state, monday=(wd == 0))
+            state["reminded"] = t.isoformat()
             save_state(state, dry)
     if (wd == 4 and now.hour >= 16) or wd == 5:
         friday_date = (t - timedelta(days=wd - 4)).isoformat()
@@ -768,6 +891,10 @@ if __name__ == "__main__":
         st = load_state()
         sync(dry, st)
         friday(dry, st)
+        save_state(st, dry)
+    elif job == "remind":  # by hand: the private reminders only (once a day is the auto job's rule)
+        st = load_state()
+        remind(dry, st, monday=today_local().weekday() == 0)
         save_state(st, dry)
     elif job == "auto":
         auto(dry)

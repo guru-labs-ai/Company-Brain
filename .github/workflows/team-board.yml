@@ -30,7 +30,7 @@ on:
       job:
         description: "Which job to run"
         type: choice
-        options: [auto, sync, morning, monday, friday, link, export]
+        options: [auto, sync, morning, monday, friday, link, export, remind]
         default: sync
       dry:
         description: "Dry run: print the message instead of posting, change nothing on the board"
