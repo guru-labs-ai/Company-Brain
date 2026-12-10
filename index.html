@@ -132,7 +132,7 @@
         <span class="card-status status-live">Live · 3 times a day</span>
       </div>
       <div class="card-name">Sprint Reports Agent</div>
-      <div class="card-desc">Rebuilds the 2-week sprint report, the monthly overview, the this-week live dashboard and the Guru Master Board three times a day, from the Slack Team board, the team's Slack chats and ClickUp. When ClickUp is switched off they keep running on Slack alone. A watchdog checks the pages twice a day and posts an alert in Slack if they are more than 30 hours old.</div>
+      <div class="card-desc">Rebuilds the 2-week sprint report, the monthly overview, the this-week live dashboard and the Guru Master Board three times a day, from the Slack Team board, the team's Slack chats and ClickUp. When ClickUp is switched off they keep running on Slack alone. The Bot Check below tells Mariam privately if they are more than 30 hours old.</div>
       <div class="card-meta">
         <span class="meta-tag">05:17, 11:47, 18:23 UTC</span>
         <span class="meta-tag">Team board + Slack chats + ClickUp</span>
@@ -158,7 +158,7 @@
         <span class="card-status status-live">Live · #team-board</span>
       </div>
       <div class="card-name">Team Board Bot</div>
-      <div class="card-desc">Posts in #team-board, Matt's time: Monday 9:00 the new week, Tuesday to Friday 9:00 deadlines and blocked tasks, Friday 16:00 the Friday digest (what moved on each project, summed up by Claude from the board and Slack chats, then the week in numbers). Also keeps Matt's Team Timeline current. Replaces the old Friday digest in #conscious-ai, a channel bots cannot post to.</div>
+      <div class="card-desc">Posts in #team-board, Matt's time: Monday 9:00 the new week, Tuesday to Friday 9:00 deadlines and blocked tasks, Friday 16:00 the Friday digest (what moved on each project, summed up by Claude from the board and Slack chats, then the week in numbers). Each owner also gets one private reminder a day with only their own tasks (due tomorrow, due today, just late), and tasks 3 or more working days late go to Mariam. Also keeps Matt's Team Timeline current. Replaces the old Friday digest in #conscious-ai, a channel bots cannot post to.</div>
       <div class="card-meta">
         <span class="meta-tag">Every 15 min · GitHub Actions</span>
         <span class="meta-tag">Slack Team board</span>
@@ -188,6 +188,19 @@
       <div class="card-meta">
         <span class="meta-tag">Since Nov 30</span>
         <span class="meta-tag">Both repos</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-top">
+        <div class="card-icon icon-agent">🔎</div>
+        <span class="card-status status-live">Live · since Dec 10</span>
+      </div>
+      <div class="card-name">Bot Check</div>
+      <div class="card-desc">Checks that the bots above did their job: the Team board posts and private reminders, the 15-minute timer, jobs that missed their time or failed, and how fresh the reports are. Tells Mariam in one private Slack message from Team Updates, each problem once a day. Built after the Team Board Bot went quiet from 4 to 10 December without anyone noticing.</div>
+      <div class="card-meta">
+        <span class="meta-tag">Every 30 min · GitHub Actions</span>
+        <span class="meta-tag">Private to Mariam</span>
       </div>
     </div>
 
