@@ -181,12 +181,13 @@
     <div class="card">
       <div class="card-top">
         <div class="card-icon icon-agent">⏰</div>
-        <span class="card-status status-degraded">Live · outside timer not set up yet</span>
+        <span class="card-status status-live">Live · every 15 min</span>
       </div>
       <div class="card-name">Clock</div>
-      <div class="card-desc">GitHub often starts scheduled jobs hours late or skips them (in November the Team Board Bot ran 2 to 5 times a day instead of every 15 minutes). The clock starts every job above that missed its time. It is meant to be started every 15 minutes from outside GitHub (cron-job.org); until that is set up it runs on GitHub's own timer.</div>
+      <div class="card-desc">GitHub often starts scheduled jobs hours late or skips them (in November the Team Board Bot ran 2 to 5 times a day instead of every 15 minutes). The clock starts every job above that missed its time. Since Dec 10 an outside timer (cron-job.org) starts it every 15 minutes, so the jobs no longer wait on GitHub's own timer. If that timer stops, the Bot Check below tells Mariam.</div>
       <div class="card-meta">
         <span class="meta-tag">Since Nov 30</span>
+        <span class="meta-tag">Started by cron-job.org</span>
         <span class="meta-tag">Both repos</span>
       </div>
     </div>
