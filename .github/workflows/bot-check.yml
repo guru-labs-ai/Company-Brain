@@ -1,0 +1,56 @@
+# Bot check: tells Mariam privately (from the Team Updates bot) when one of our bots or scheduled
+# jobs did not do its job: Team board posts, the 15-minute timer, missed or failed jobs, stale
+# reports. Everything it checks and why is at the top of scripts/watchdog/bot_check.py.
+# Replaces reports-watchdog.yml (10 Dec 2026), whose report check is now part of this.
+# Run it by hand with "test" ticked to confirm the message reaches Mariam.
+
+name: Bot check
+
+on:
+  schedule:
+    - cron: "26,56 * * * *"
+  workflow_dispatch:
+    inputs:
+      test:
+        description: "Send Mariam a test message even if nothing is wrong"
+        type: boolean
+        default: false
+
+permissions:
+  actions: read
+  contents: write
+
+concurrency:
+  group: bot-check
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # The newest commit, so it reads the posted.json the Team board bot saved last.
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+
+      - name: Check every bot
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SLACK_UPDATES_TOKEN: ${{ secrets.SLACK_UPDATES_TOKEN }}
+          PYTHONIOENCODING: utf-8
+        run: python3 -I scripts/watchdog/bot_check.py ${{ inputs.test && '--test' || '' }}
+
+      - name: Remember what was told
+        run: |
+          [ -f scripts/watchdog/told.json ] || exit 0
+          git config user.name "Guru-Bot"
+          git config user.email "guru-bot@users.noreply.github.com"
+          git add scripts/watchdog/told.json
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Bot check: problems told today ($(date -u +'%d %b %H:%M') UTC)"
+          for i in 1 2 3; do
+            git pull --rebase origin "${GITHUB_REF_NAME}" && git push && exit 0
+            sleep 10
+          done
+          exit 1
