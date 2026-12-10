@@ -4,7 +4,7 @@ noticing. Started by its own schedule, and by the clock whenever that schedule w
 
 What it checks (times are Matt's, Cancun, UTC-5):
   1. Team board, from scripts/team-board/posted.json: by 10:00 on weekdays the Monday post (Mon)
-     or the deadline post (Tue-Fri) and the private reminders; by Fri 17:30 the Friday digest.
+     or the deadline post (Tue-Fri); by Fri 17:30 the Friday digest.
   2. The outside timer (cron-job.org) started the clock in the last hour. Until it is set up,
      a daily reminder that it is not running.
   3. With the timer running: every scheduled job ran at its last time (90 minutes' grace).
@@ -63,8 +63,6 @@ def team_board(now, out):
         key, what = ("monday", "the Monday 'New week' post") if wd == 0 else ("morning", "today's deadline post")
         if st.get(key) != t.isoformat():
             out.append((f"tb-{key}", f"Team board: {what} has not gone out (due 9:00 Matt's time)."))
-        if st.get("reminded") != t.isoformat():
-            out.append(("tb-remind", "Team board: today's private reminders have not gone out (due 9:00 Matt's time)."))
     if (wd == 4 and mins >= 17 * 60 + 30) or wd == 5:
         if st.get("friday") != (t - timedelta(days=wd - 4)).isoformat():
             out.append(("tb-friday", "Team board: the Friday digest has not gone out (due 16:00 Matt's time on Friday)."))
