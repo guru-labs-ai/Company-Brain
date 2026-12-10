@@ -1323,16 +1323,6 @@
  ],
  "runs": [
   {
-   "at": "2026-12-01T07:18:59Z",
-   "messages": 53,
-   "usage": {
-    "model": "claude-opus-5-5",
-    "input_tokens": 7482,
-    "output_tokens": 2778,
-    "est_usd": 0.0855
-   }
-  },
-  {
    "at": "2026-12-01T11:43:19Z",
    "messages": 0,
    "usage": null
@@ -1526,10 +1516,15 @@
     "output_tokens": 941,
     "est_usd": 0.027
    }
+  },
+  {
+   "at": "2026-12-10T01:26:14Z",
+   "messages": 0,
+   "usage": null
   }
  ],
- "read_until": 1796858712.19208,
- "updated": "2026-12-09T23:25:26Z",
+ "read_until": 1796865971.187982,
+ "updated": "2026-12-10T01:26:14Z",
  "channels": {
   "read": [
    "conscious-labs",
