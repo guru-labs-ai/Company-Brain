@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-14T18:01:02Z",
+ "updated": "2026-12-14T18:15:46Z",
  "today": "2026-12-14",
  "board_url": "https://standupeightx.slack.com/lists/T071T4U984F/F0CH74LRCTY",
  "tasks": [
@@ -64,7 +64,7 @@
    "id": "Rec0CP128UDCN",
    "task": "Email management (weekly)",
    "product": "Operations",
-   "status": "to_do",
+   "status": "Opt3E4JBB6T",
    "type": "admin",
    "urgent": false,
    "owner": [
@@ -80,29 +80,10 @@
    "approved": null
   },
   {
-   "id": "Rec0CNLAQAG5P",
-   "task": "Subscriptions: fix the failing card with Izza (guru-labs.ai renews 10 Dec)",
-   "product": "Operations",
-   "status": "doing",
-   "type": "admin",
-   "urgent": true,
-   "owner": [
-    "Ambar W"
-   ],
-   "created": "2026-12-01",
-   "due": "2026-12-08",
-   "done_on": null,
-   "week_of": "2026-12-14",
-   "when": "this_week",
-   "carried": 1,
-   "hours": 1,
-   "approved": null
-  },
-  {
    "id": "Rec0CNGF0NQ7Q",
    "task": "2027 strategy: costs and scope from Matt's 28 Nov screenshots",
    "product": "Founders",
-   "status": "to_do",
+   "status": "Opt3E4JBB6T",
    "type": "research",
    "urgent": false,
    "owner": [
@@ -115,25 +96,6 @@
    "when": "this_week",
    "carried": 1,
    "hours": 3,
-   "approved": null
-  },
-  {
-   "id": "Rec0CNN5AEP6G",
-   "task": "ClickUp → Google Drive backup",
-   "product": "Operations",
-   "status": "doing",
-   "type": "admin",
-   "urgent": false,
-   "owner": [
-    "Ambar W"
-   ],
-   "created": "2026-12-01",
-   "due": "2026-12-11",
-   "done_on": null,
-   "week_of": "2026-12-14",
-   "when": "this_week",
-   "carried": 1,
-   "hours": 6,
    "approved": null
   },
   {
@@ -152,25 +114,6 @@
    "week_of": "2026-11-30",
    "when": "next_week",
    "carried": 0,
-   "hours": 3,
-   "approved": null
-  },
-  {
-   "id": "Rec0CNC79GZFD",
-   "task": "Subscriptions: follow up on Matt's personal tab and Guru gaps",
-   "product": "Operations",
-   "status": "doing",
-   "type": "admin",
-   "urgent": false,
-   "owner": [
-    "Ambar W"
-   ],
-   "created": "2026-12-01",
-   "due": "2026-12-11",
-   "done_on": null,
-   "week_of": "2026-12-14",
-   "when": "this_week",
-   "carried": 1,
    "hours": 3,
    "approved": null
   },
@@ -194,6 +137,63 @@
    "approved": null
   },
   {
+   "id": "Rec0CNN5AEP6G",
+   "task": "ClickUp → Google Drive backup",
+   "product": "Operations",
+   "status": "doing",
+   "type": "admin",
+   "urgent": false,
+   "owner": [
+    "Ambar W"
+   ],
+   "created": "2026-12-01",
+   "due": "2026-12-16",
+   "done_on": null,
+   "week_of": "2026-12-14",
+   "when": "this_week",
+   "carried": 1,
+   "hours": 1,
+   "approved": null
+  },
+  {
+   "id": "Rec0CND5FDEMT",
+   "task": "Subscriptions spreadsheet: monthly update",
+   "product": "Operations",
+   "status": "to_do",
+   "type": "admin",
+   "urgent": false,
+   "owner": [
+    "Ambar W"
+   ],
+   "created": "2026-12-01",
+   "due": "2026-12-16",
+   "done_on": null,
+   "week_of": null,
+   "when": "later",
+   "carried": 0,
+   "hours": 3,
+   "approved": null
+  },
+  {
+   "id": "Rec0CNC79GZFD",
+   "task": "Subscriptions: follow up on Matt's personal tab and Guru gaps",
+   "product": "Operations",
+   "status": "doing",
+   "type": "admin",
+   "urgent": false,
+   "owner": [
+    "Ambar W"
+   ],
+   "created": "2026-12-01",
+   "due": "2026-12-16",
+   "done_on": null,
+   "week_of": "2026-12-14",
+   "when": "this_week",
+   "carried": 1,
+   "hours": 3,
+   "approved": null
+  },
+  {
    "id": "Rec0CND5FSCH3",
    "task": "Birthday spreadsheet for Matt's family and friends",
    "product": "Founders",
@@ -213,29 +213,10 @@
    "approved": null
   },
   {
-   "id": "Rec0CNJ8K1YR0",
-   "task": "Guru Labs → Conscious Labs transition plan, with Mariam",
-   "product": "Conscious Labs",
-   "status": "doing",
-   "type": "admin",
-   "urgent": false,
-   "owner": [
-    "Ambar W"
-   ],
-   "created": "2026-12-01",
-   "due": "2026-12-31",
-   "done_on": null,
-   "week_of": null,
-   "when": "later",
-   "carried": 0,
-   "hours": 4,
-   "approved": null
-  },
-  {
    "id": "Rec0CNLAQVB5X",
    "task": "QA Guru + AI Sponsor press announcements for January",
    "product": "QA Guru",
-   "status": "to_do",
+   "status": "doing",
    "type": "marketing",
    "urgent": false,
    "owner": [
@@ -251,29 +232,10 @@
    "approved": null
   },
   {
-   "id": "Rec0CND5FDEMT",
-   "task": "Subscriptions spreadsheet: monthly update",
-   "product": "Operations",
-   "status": "to_do",
-   "type": "admin",
-   "urgent": false,
-   "owner": [
-    "Ambar W"
-   ],
-   "created": "2026-12-01",
-   "due": "2026-12-31",
-   "done_on": null,
-   "week_of": null,
-   "when": "later",
-   "carried": 0,
-   "hours": 2,
-   "approved": null
-  },
-  {
    "id": "Rec0CNLARFV41",
    "task": "Monday team meeting: minutes and actions to the Team board",
    "product": "Conscious Labs",
-   "status": "to_do",
+   "status": "Opt3E4JBB6T",
    "type": "admin",
    "urgent": false,
    "owner": [
@@ -311,7 +273,7 @@
    "id": "Rec0CP6LERD28",
    "task": "IMDb: add Matt's documentary + a place for upcoming films",
    "product": "Founders",
-   "status": "to_do",
+   "status": "Opt3E4JBB6T",
    "type": "admin",
    "urgent": false,
    "owner": [
@@ -349,7 +311,7 @@
    "id": "Rec0CNL9HLPRP",
    "task": "Sundance Feature Film Producers Track 2027: manage the application",
    "product": "Founders",
-   "status": "to_do",
+   "status": "Opt3E4JBB6T",
    "type": "admin",
    "urgent": false,
    "owner": [
@@ -406,7 +368,7 @@
    "id": "Rec0CND5GED0V",
    "task": "Pipeline Jan-Mar 2027 (grants, awards, LinkedIn)",
    "product": "Founders",
-   "status": "to_do",
+   "status": "Opt3E4JBB6T",
    "type": "research",
    "urgent": false,
    "owner": [
@@ -463,7 +425,7 @@
    "id": "Rec0CMP0Z503F",
    "task": "Rekindle: Polsia database export",
    "product": "Rekindle",
-   "status": "blocked",
+   "status": "Opt3E4JBB6T",
    "type": "admin",
    "urgent": false,
    "owner": [
@@ -482,7 +444,7 @@
    "id": "Rec0CMW610T4H",
    "task": "Rekindle: Jan 1 launch plan and Matt’s decisions",
    "product": "Rekindle",
-   "status": "doing",
+   "status": "Opt3E4JBB6T",
    "type": "marketing",
    "urgent": false,
    "owner": [
@@ -501,7 +463,7 @@
    "id": "Rec0CMCTY9E5V",
    "task": "Rekindle: weekly product SOP",
    "product": "Rekindle",
-   "status": "to_do",
+   "status": "Opt3E4JBB6T",
    "type": "admin",
    "urgent": false,
    "owner": [
@@ -520,7 +482,7 @@
    "id": "Rec0CLWRACSSE",
    "task": "Recovery LLM: lead the plan (small-model test, library, learning spec)",
    "product": "AI Sponsor",
-   "status": "doing",
+   "status": "Opt3E4JBB6T",
    "type": "research",
    "urgent": false,
    "owner": [
@@ -653,7 +615,7 @@
    "id": "Rec0CSHHF3ZT3",
    "task": "test",
    "product": "",
-   "status": "OptZ2UGG20I",
+   "status": "to_do",
    "type": "",
    "urgent": false,
    "owner": [
@@ -784,29 +746,10 @@
    "approved": null
   },
   {
-   "id": "Rec0CKBASBB8W",
-   "task": "ROI view of our agentic work on Miro, with Mariam",
-   "product": "Operations",
-   "status": "doing",
-   "type": "content",
-   "urgent": false,
-   "owner": [
-    "Mubashir"
-   ],
-   "created": "2026-11-19",
-   "due": "2026-12-04",
-   "done_on": null,
-   "week_of": "2026-12-14",
-   "when": "this_week",
-   "carried": 2,
-   "hours": 1.5,
-   "approved": null
-  },
-  {
    "id": "Rec0CMJKKPGCQ",
    "task": "AI Sponsor A4: members see and remove what the sponsor remembers",
    "product": "AI Sponsor",
-   "status": "to_do",
+   "status": "Opt3E4JBB6T",
    "type": "build",
    "urgent": false,
    "owner": [
@@ -844,7 +787,7 @@
    "id": "Rec0CLN9LLUNS",
    "task": "AI Sponsor B6: staging copy of the sponsor that Matt tests from his phone",
    "product": "AI Sponsor",
-   "status": "to_do",
+   "status": "Opt3E4JBB6T",
    "type": "build",
    "urgent": false,
    "owner": [
@@ -863,7 +806,7 @@
    "id": "Rec0CPGLDP5JM",
    "task": "DRM: weekly Stripe check",
    "product": "DRM",
-   "status": "to_do",
+   "status": "Opt3E4JBB6T",
    "type": "admin",
    "urgent": false,
    "owner": [
@@ -882,7 +825,7 @@
    "id": "Rec0CQCA7SXH9",
    "task": "mattcrowe.com: set up Google and Bing indexing + SEO/AEO",
    "product": "Rebuild",
-   "status": "to_do",
+   "status": "Opt3E4JBB6T",
    "type": "marketing",
    "urgent": false,
    "owner": [
@@ -901,7 +844,7 @@
    "id": "Rec0CLEG8V4JD",
    "task": "guru-labs.ai page for 1 Jan, with Ambar (not before 1 Jan)",
    "product": "Conscious Labs",
-   "status": "to_do",
+   "status": "Opt3E4JBB6T",
    "type": "build",
    "urgent": false,
    "owner": [
@@ -920,7 +863,7 @@
    "id": "Rec0CPE6F66MP",
    "task": "AI Sponsor: fewer Neon wake-ups (batch the visit counter writes)",
    "product": "AI Sponsor",
-   "status": "to_do",
+   "status": "Opt3E4JBB6T",
    "type": "build",
    "urgent": false,
    "owner": [
@@ -1034,7 +977,7 @@
    "id": "Rec0CK730KE2F",
    "task": "QA Guru: review Bilal's Self Healing and journey packages",
    "product": "QA Guru",
-   "status": "doing",
+   "status": "Opt3E4JBB6T",
    "type": "build",
    "urgent": false,
    "owner": [
@@ -1053,7 +996,7 @@
    "id": "Rec0CKF6HBHGR",
    "task": "Recovery LLM: literature index and sources sheet",
    "product": "AI Sponsor",
-   "status": "doing",
+   "status": "Opt3E4JBB6T",
    "type": "research",
    "urgent": false,
    "owner": [
@@ -1142,6 +1085,63 @@
    "when": "later",
    "carried": 0,
    "hours": 2,
+   "approved": null
+  },
+  {
+   "id": "Rec0CKBASBB8W",
+   "task": "ROI view of our agentic work on Miro, with Mariam",
+   "product": "Operations",
+   "status": "doing",
+   "type": "content",
+   "urgent": false,
+   "owner": [
+    "matt"
+   ],
+   "created": "2026-11-19",
+   "due": "2026-12-04",
+   "done_on": null,
+   "week_of": "2026-12-14",
+   "when": "this_week",
+   "carried": 2,
+   "hours": 1.5,
+   "approved": null
+  },
+  {
+   "id": "Rec0CNLAQAG5P",
+   "task": "Subscriptions: fix the failing card with Izza (guru-labs.ai renews 10 Dec)",
+   "product": "Operations",
+   "status": "doing",
+   "type": "admin",
+   "urgent": false,
+   "owner": [
+    "matt"
+   ],
+   "created": "2026-12-01",
+   "due": "2026-12-08",
+   "done_on": null,
+   "week_of": "2026-12-14",
+   "when": "this_week",
+   "carried": 1,
+   "hours": 1,
+   "approved": null
+  },
+  {
+   "id": "Rec0CNJ8K1YR0",
+   "task": "Guru Labs → Conscious Labs transition plan, with Mariam",
+   "product": "Conscious Labs",
+   "status": "doing",
+   "type": "admin",
+   "urgent": false,
+   "owner": [
+    "matt"
+   ],
+   "created": "2026-12-01",
+   "due": "2026-12-31",
+   "done_on": null,
+   "week_of": null,
+   "when": "later",
+   "carried": 0,
+   "hours": 4,
    "approved": null
   },
   {
