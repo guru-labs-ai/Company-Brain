@@ -244,6 +244,18 @@ def sync(dry=False, state=None):
             log.append(f"Status empty -> {first}: {r['task']}")
             cells["status"] = {"select": [first]}
             r["status"] = first
+        # A brand-new task whose maker picked a status themselves skipped Matt (Mariam's test, 14 Dec).
+        # Any task the bot has not seen before goes to Waiting, unless Matt or the bot made it.
+        # On the very first run there is no list of known tasks yet, so nothing moves.
+        known = state.get("people")
+        if (APPROVAL_ON and WAITING and known is not None and r["id"] not in known
+                and r["status"] != WAITING and MATT not in r["created_by"] and BOT_USER not in r["created_by"]):
+            log.append(f"new task set to {r['status'] or 'Completed'} by {r['updated_by'] or 'someone'} "
+                       f"without Matt's approval -> Waiting: {r['task']}")
+            cells["status"] = {"select": [WAITING]}
+            if r["completed"]:
+                cells["completed"] = {"checkbox": False}
+            r["status"], r["completed"], done = WAITING, False, False
         # Only Matt lets a task out of 'Waiting for Matt' (Mariam, 14 Dec). Slack cannot lock Status,
         # so the bot remembers which tasks were waiting at its last run. If one has moved on (or got
         # ticked Completed) and Matt was not the last to edit it, it goes back to Waiting for Matt.
