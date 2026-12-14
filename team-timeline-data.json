@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-14T11:01:06Z",
+ "updated": "2026-12-14T17:15:41Z",
  "today": "2026-12-14",
  "board_url": "https://standupeightx.slack.com/lists/T071T4U984F/F0CH74LRCTY",
  "tasks": [
@@ -650,6 +650,25 @@
    "approved": null
   },
   {
+   "id": "Rec0CSHHF3ZT3",
+   "task": "test",
+   "product": "",
+   "status": "OptZ2UGG20I",
+   "type": "",
+   "urgent": false,
+   "owner": [
+    "Mariam"
+   ],
+   "created": "2026-12-14",
+   "due": null,
+   "done_on": null,
+   "week_of": "2026-12-14",
+   "when": "this_week",
+   "carried": 0,
+   "hours": null,
+   "approved": null
+  },
+  {
    "id": "Rec0CJXU1MK55",
    "task": "AI Sponsor survey email to the newsletter list",
    "product": "AI Sponsor",
@@ -1122,6 +1141,23 @@
    "when": "later",
    "carried": 0,
    "hours": 2,
+   "approved": null
+  },
+  {
+   "id": "Rec0CS9GH728K",
+   "task": "test",
+   "product": "",
+   "status": "OptZ2UGG20I",
+   "type": "",
+   "urgent": false,
+   "owner": [],
+   "created": "2026-12-14",
+   "due": null,
+   "done_on": null,
+   "week_of": "2026-12-14",
+   "when": "this_week",
+   "carried": 0,
+   "hours": null,
    "approved": null
   }
  ]
