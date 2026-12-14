@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-14T18:15:46Z",
+ "updated": "2026-12-14T18:30:59Z",
  "today": "2026-12-14",
  "board_url": "https://standupeightx.slack.com/lists/T071T4U984F/F0CH74LRCTY",
  "tasks": [
@@ -20,25 +20,6 @@
    "when": "this_week",
    "carried": 0,
    "hours": 0.25,
-   "approved": null
-  },
-  {
-   "id": "Rec0CNC79CL3V",
-   "task": "1Password: simplify Matt's view (his Loom)",
-   "product": "Operations",
-   "status": "blocked",
-   "type": "admin",
-   "urgent": true,
-   "owner": [
-    "Ambar W"
-   ],
-   "created": "2026-12-01",
-   "due": "2026-12-03",
-   "done_on": null,
-   "week_of": "2026-12-14",
-   "when": "this_week",
-   "carried": 2,
-   "hours": 2,
    "approved": null
   },
   {
@@ -137,6 +118,25 @@
    "approved": null
   },
   {
+   "id": "Rec0CNC79CL3V",
+   "task": "1Password: simplify Matt's view (his Loom)",
+   "product": "Operations",
+   "status": "to_do",
+   "type": "admin",
+   "urgent": false,
+   "owner": [
+    "Ambar W"
+   ],
+   "created": "2026-12-01",
+   "due": "2026-12-16",
+   "done_on": null,
+   "week_of": "2026-12-14",
+   "when": "this_week",
+   "carried": 2,
+   "hours": 1,
+   "approved": null
+  },
+  {
    "id": "Rec0CNN5AEP6G",
    "task": "ClickUp → Google Drive backup",
    "product": "Operations",
@@ -197,7 +197,7 @@
    "id": "Rec0CND5FSCH3",
    "task": "Birthday spreadsheet for Matt's family and friends",
    "product": "Founders",
-   "status": "doing",
+   "status": "Opt3E4JBB6T",
    "type": "admin",
    "urgent": false,
    "owner": [
@@ -210,25 +210,6 @@
    "when": "later",
    "carried": 0,
    "hours": 3,
-   "approved": null
-  },
-  {
-   "id": "Rec0CNLAQVB5X",
-   "task": "QA Guru + AI Sponsor press announcements for January",
-   "product": "QA Guru",
-   "status": "doing",
-   "type": "marketing",
-   "urgent": false,
-   "owner": [
-    "Ambar W"
-   ],
-   "created": "2026-12-01",
-   "due": "2026-12-31",
-   "done_on": null,
-   "week_of": null,
-   "when": "later",
-   "carried": 0,
-   "hours": 4,
    "approved": null
   },
   {
@@ -330,7 +311,7 @@
    "id": "Rec0CNC79SNCT",
    "task": "Fathom: Zoom recordings + move to 1 seat",
    "product": "Operations",
-   "status": "blocked",
+   "status": "to_do",
    "type": "admin",
    "urgent": false,
    "owner": [
@@ -343,25 +324,6 @@
    "when": "later",
    "carried": 0,
    "hours": 1,
-   "approved": null
-  },
-  {
-   "id": "Rec0CNJ8KHK9Q",
-   "task": "Matt's personal branding (socials rebrand)",
-   "product": "Founders",
-   "status": "blocked",
-   "type": "content",
-   "urgent": false,
-   "owner": [
-    "Ambar W"
-   ],
-   "created": "2026-12-01",
-   "due": null,
-   "done_on": null,
-   "week_of": null,
-   "when": "later",
-   "carried": 0,
-   "hours": null,
    "approved": null
   },
   {
@@ -387,7 +349,7 @@
    "id": "Rec0CND5FV8FP",
    "task": "Upwork OS: approved logo + favicon for Imran",
    "product": "Upwork OS",
-   "status": "blocked",
+   "status": "Opt3E4JBB6T",
    "type": "admin",
    "urgent": false,
    "owner": [
@@ -406,7 +368,7 @@
    "id": "Rec0CN32S66UF",
    "task": "Upwork OS: course video edits + low-ticket PDF rework",
    "product": "Upwork OS",
-   "status": "blocked",
+   "status": "Opt3E4JBB6T",
    "type": "content",
    "urgent": false,
    "owner": [
@@ -955,25 +917,6 @@
    "approved": null
   },
   {
-   "id": "Rec0CLGASK8BE",
-   "task": "Matt's sites on his own stack (Lovable, GHL, Namecheap), starting with kampercrowe.com",
-   "product": "Operations",
-   "status": "blocked",
-   "type": "build",
-   "urgent": false,
-   "owner": [
-    "Mubashir"
-   ],
-   "created": "2026-11-23",
-   "due": null,
-   "done_on": null,
-   "week_of": null,
-   "when": "later",
-   "carried": 1,
-   "hours": 4,
-   "approved": null
-  },
-  {
    "id": "Rec0CK730KE2F",
    "task": "QA Guru: review Bilal's Self Healing and journey packages",
    "product": "QA Guru",
@@ -1034,7 +977,7 @@
    "id": "Rec0CK7310LHH",
    "task": "Upwork OS: purchase tracking",
    "product": "Upwork OS",
-   "status": "blocked",
+   "status": "Opt3E4JBB6T",
    "type": "build",
    "urgent": false,
    "owner": [
@@ -1065,7 +1008,7 @@
    "week_of": null,
    "when": "later",
    "carried": 1,
-   "hours": 10,
+   "hours": 2,
    "approved": null
   },
   {
@@ -1084,7 +1027,7 @@
    "week_of": null,
    "when": "later",
    "carried": 0,
-   "hours": 2,
+   "hours": 1,
    "approved": null
   },
   {
@@ -1130,7 +1073,7 @@
    "task": "Guru Labs → Conscious Labs transition plan, with Mariam",
    "product": "Conscious Labs",
    "status": "doing",
-   "type": "admin",
+   "type": "marketing",
    "urgent": false,
    "owner": [
     "matt"
@@ -1141,6 +1084,63 @@
    "week_of": null,
    "when": "later",
    "carried": 0,
+   "hours": 4,
+   "approved": null
+  },
+  {
+   "id": "Rec0CNLAQVB5X",
+   "task": "QA Guru + AI Sponsor press announcements for January",
+   "product": "QA Guru",
+   "status": "Opt3E4JBB6T",
+   "type": "marketing",
+   "urgent": false,
+   "owner": [
+    "matt"
+   ],
+   "created": "2026-12-01",
+   "due": "2026-12-31",
+   "done_on": null,
+   "week_of": null,
+   "when": "later",
+   "carried": 0,
+   "hours": 4,
+   "approved": null
+  },
+  {
+   "id": "Rec0CNJ8KHK9Q",
+   "task": "Matt's personal branding (socials rebrand)",
+   "product": "Founders",
+   "status": "doing",
+   "type": "content",
+   "urgent": false,
+   "owner": [
+    "matt"
+   ],
+   "created": "2026-12-01",
+   "due": null,
+   "done_on": null,
+   "week_of": null,
+   "when": "later",
+   "carried": 0,
+   "hours": null,
+   "approved": null
+  },
+  {
+   "id": "Rec0CLGASK8BE",
+   "task": "Matt's sites on his own stack (Lovable, GHL, Namecheap), starting with kampercrowe.com",
+   "product": "Operations",
+   "status": "doing",
+   "type": "build",
+   "urgent": false,
+   "owner": [
+    "matt"
+   ],
+   "created": "2026-11-23",
+   "due": null,
+   "done_on": null,
+   "week_of": null,
+   "when": "later",
+   "carried": 1,
    "hours": 4,
    "approved": null
   },
