@@ -1,21 +1,21 @@
 {
-  "generated_at": "2026-12-14T02:40:26.606960+00:00",
+  "generated_at": "2026-12-14T05:31:04.836580+00:00",
   "sources": {
     "slack_items": 135,
     "team_board": 59,
-    "clickup": 21,
-    "clickup_left_out": 298
+    "clickup": 10,
+    "clickup_left_out": 306
   },
   "two_week": {
-    "from": "2026-11-30",
-    "to": "2026-12-13",
-    "done": 14,
-    "open": 51
+    "from": "2026-12-07",
+    "to": "2026-12-20",
+    "done": 0,
+    "open": 42
   },
   "monthly": {
-    "from": "2026-11-16",
-    "to": "2026-12-13",
-    "done": 29,
-    "new": 79
+    "from": "2026-11-23",
+    "to": "2026-12-20",
+    "done": 26,
+    "new": 54
   }
 }
