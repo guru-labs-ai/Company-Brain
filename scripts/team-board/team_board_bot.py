@@ -42,7 +42,23 @@ COL = {
     "when": "Col0CHCUF0HM2", "carried": "Col0CJ3JTSE2U", "rolled": "Col0CH311HLHH",
     "reported": "Col0CHD395FRS", "created_by": "Col0CH96K4BMY", "week_of": "Col0CJ42KSM7S",
     "week": "Col0CH80Z445C", "hours": "Col0CJDN597AR",
+    "approved": "Col0CS5EEES11",  # 'Approved hours' (number, 1 decimal), made 14 Dec 2026
 }
+# Matt's approval (his voice note in #mariam-matt, 12 Dec 2026; Mariam 14 Dec: build it). Nobody works
+# on a new task until Matt has approved it and its hours, so he can pause or speed up the week himself.
+# New tasks start at Status 'Waiting for Matt'. Matt types the hours he approves in 'Approved hours'
+# and sync moves the task to To do. While APPROVAL_ON is False new tasks still start at To do, but
+# the column, the status and the morning list already work for any task someone puts there.
+APPROVAL_ON = False
+WAITING = "OptZ2UGG20I"  # value of the Status option 'Waiting for Matt' (made 14 Dec 2026)
+MATT = "U07212P3QNS"
+
+
+def is_waiting(r):
+    """Still waiting for Matt: status Waiting for Matt and no approved hours typed yet."""
+    return bool(WAITING) and r["status"] == WAITING and not r["approved"]
+
+
 # The "Week" column holds readable headings like "9 - 13 Nov 2026" for the Timeline view.
 # Slack does not let a bot add options to a column, so every week was created in advance
 # (12 Nov 2026), one option per Monday from FIRST_WEEK to LAST_WEEK, value "wYYYYMMDD",
@@ -128,6 +144,7 @@ def rows():
                 "week_of": date.fromisoformat(d("week_of")) if d("week_of") else None,
                 "week": (g("week", "select") or [""])[0],
                 "hours": (g("hours", "number") or [None])[0],
+                "approved": (g(COL["approved"], "number") or [None])[0] if COL["approved"] else None,
                 "created": datetime.fromtimestamp(int(it.get("date_created") or 0), timezone.utc),
             })
         cursor = (r.get("response_metadata") or {}).get("next_cursor")
@@ -218,9 +235,16 @@ def sync(dry=False, state=None):
             cells["owner"] = {"user": r["owner"][:1]}
             cells["old_owner"] = {"user": []}
             r["owner"] = r["owner"][:1]
-        # Tasks from the form or "Add to list" arrive with no Status: start them at To do.
+        # Tasks from the form or "Add to list" arrive with no Status: start them at To do, or at
+        # 'Waiting for Matt' once his approval is switched on.
         if not r["status"] and not r["completed"]:
-            log.append(f"Status empty -> To do: {r['task']}")
+            first = WAITING if (APPROVAL_ON and WAITING) else "to_do"
+            log.append(f"Status empty -> {first}: {r['task']}")
+            cells["status"] = {"select": [first]}
+            r["status"] = first
+        # Matt typed the hours he approves: the task can start.
+        if WAITING and r["status"] == WAITING and r["approved"]:
+            log.append(f"approved by Matt ({r['approved']} h) -> To do: {r['task']}")
             cells["status"] = {"select": ["to_do"]}
             r["status"] = "to_do"
         # Someone ticked Completed but left Status alone: treat it as Done.
@@ -442,6 +466,10 @@ def morning(dry, monday=False, state=None):
             state["blocked_seen"] = sorted(now_blocked & (seen_blocked | {r["id"] for r in blocked}))
             if own_state:
                 save_state(state, dry)
+    # Waiting for Matt's OK: listed every day, with Matt tagged, until he approves (Mariam, 14 Dec:
+    # "remind matt too"). These tasks are left out of the deadline lists: nobody can start them yet.
+    waiting = [r for r in open_rows if is_waiting(r)]
+    open_rows = [r for r in open_rows if not is_waiting(r)]
     rest = [r for r in open_rows if r["status"] != "blocked" and r["due"]]
     overdue = sorted([r for r in rest if r["due"] < t], key=lambda r: r["due"])
     today = [r for r in rest if r["due"] == t]
@@ -463,7 +491,7 @@ def morning(dry, monday=False, state=None):
             if not r["hours"]:
                 for u in (r["owner"] or ["nobody"]):
                     no_estimate[u] = no_estimate.get(u, 0) + 1
-    if not (blocked or overdue or today or tomorrow or later_this_week or stuck or no_date or no_owner or no_estimate):
+    if not (waiting or blocked or overdue or today or tomorrow or later_this_week or stuck or no_date or no_owner or no_estimate):
         print("nothing due, no post")
         remember_blocked()
         return
@@ -472,6 +500,11 @@ def morning(dry, monday=False, state=None):
         this_week = [r for r in open_rows if r["when"] == "this_week"]
         carried = [r for r in this_week if r["carried"] > 0]
         parts.append(f"{len(this_week)} open tasks this week, {len(carried)} carried over from last week.")
+    if waiting:
+        hrs = lambda r: f"  ({r['hours']:g} h estimated)" if r["hours"] else "  (no estimate yet)"
+        parts.append(f"\n:raised_hand: *Waiting for <@{MATT}>'s OK* (nobody starts these yet). "
+                     "To approve one, type the hours you approve in its *Approved hours* column.\n"
+                     + "\n".join(line(r, hrs(r)) for r in waiting))
     if overdue:
         parts.append("\n:red_circle: *Overdue*\n" + "\n".join(line(r, f"  (was due {day(r['due'])})") for r in overdue))
     if blocked:
@@ -625,7 +658,8 @@ def friday(dry, state):
     open_rows = [r for r in all_rows if r["status"] != "done"]
     doing = sum(1 for r in open_rows if r["status"] == "doing")
     blocked = sum(1 for r in open_rows if r["status"] == "blocked")
-    to_do = len(open_rows) - doing - blocked
+    waiting = sum(1 for r in open_rows if is_waiting(r))
+    to_do = len(open_rows) - doing - blocked - waiting
     monday = t - timedelta(days=t.weekday())
     added = sum(1 for r in all_rows if r["created"].astimezone(CANCUN).date() >= monday)
     no_hours = sum(1 for r in open_rows if not r["hours"])
@@ -653,7 +687,9 @@ def friday(dry, state):
             parts.append("What got done this week, by project:")
             parts += plain_digest(done, items)
     parts.append(f"\n*Week in numbers:* :white_check_mark: {len(done)} done  ·  :hammer_and_wrench: {doing} in progress  ·  "
-                 f":no_entry: {blocked} blocked  ·  :spiral_note_pad: {to_do} to do  ·  "
+                 f":no_entry: {blocked} blocked  ·  "
+                 + (f":raised_hand: {waiting} waiting for Matt's OK  ·  " if waiting else "")
+                 + f":spiral_note_pad: {to_do} to do  ·  "
                  f"{added} new task{'s' if added != 1 else ''} added")
     if no_hours:
         parts.append(f":stopwatch: {no_hours} open task{'s' if no_hours != 1 else ''} still "
@@ -736,6 +772,7 @@ def export(path="team-timeline-data.json"):
             "owner": names(r["owner"]),
             "created": iso(local(r["created"])), "due": iso(r["due"]), "done_on": iso(r["done_on"]),
             "week_of": iso(r["week_of"]), "when": r["when"], "carried": r["carried"], "hours": r["hours"],
+            "approved": r["approved"],
         })
     tasks.sort(key=lambda x: (x["owner"][:1] or ["~"], x["due"] or "9999", x["task"]))
     try:
