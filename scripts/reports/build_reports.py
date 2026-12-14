@@ -93,8 +93,11 @@ PRIVATE_TAGS = {"matt"}
 PRIVATE_WORDS = re.compile(r"\$|\bcard\b|inbox|password|1password|salary|refund|invoice|payment|seats?\b|"
                            r"subscription|bank|personal|email management", re.I)
 HIDE_GROUPS = {UNTAGGED, "Operations"}
-# "OptZ2UGG20I" = the board's "Waiting for Matt" status (14 Dec 2026): not started, so it counts as to do.
-BOARD_STATUS = {"done": "done", "doing": "active", "to_do": "todo", "blocked": "blocked", "OptZ2UGG20I": "todo"}
+# "OptZ2UGG20I" = the board's "Waiting for Matt's approval" status (14 Dec 2026): not started, so it counts as to do.
+# "Opt3E4JBB6T" = "⏸ Paused" (14 Dec 2026): work stopped for now. Its bucket is not in OPEN, so paused
+# tasks are left out of every open count (they are not blocked, and nobody is working on them).
+BOARD_STATUS = {"done": "done", "doing": "active", "to_do": "todo", "blocked": "blocked", "OptZ2UGG20I": "todo",
+                "Opt3E4JBB6T": "paused"}
 # One person marking this many ClickUp tasks done on one day is a catch-up, not that day's
 # work (14 Nov 2026: 38 closed in one go, 29 of them created before November). Those are
 # kept out of the done counts and named in a note instead.

@@ -51,6 +51,11 @@ COL = {
 # Switched on 14 Dec 2026 (Mariam: 'make it all go live'). False = new tasks start at To do again.
 APPROVAL_ON = True
 WAITING = "OptZ2UGG20I"  # value of the Status option '✋ Waiting for Matt's approval' (made 14 Dec 2026, renamed + moved to the top the same day)
+# '⏸ Paused' (Mariam, 14 Dec 2026): work stopped for now by decision, e.g. the company reset to January.
+# Paused tasks get no reminders: they are left out of the daily lists, overdue, stuck, no owner and no
+# estimate, and they are not carried over each week. The Monday and Friday posts only count them.
+# Setting one back to To do or Doing brings it back into everything.
+PAUSED = "Opt3E4JBB6T"
 MATT = "U07212P3QNS"
 MARIAM = "U0B8NJSJYQH"
 
@@ -306,7 +311,8 @@ def sync(dry=False, state=None):
         # New week: unfinished This week tasks stay and count +1 carried over, Next week tasks move
         # to This week, Later tasks due this week move to This week. Each row rolls once a week (the
         # bot writes the date). Tasks added this week are skipped: their When already means this week.
-        if (rolling and not done and r["task"] and r["when"] and not (r["rolled"] and r["rolled"] >= monday)
+        if (rolling and not done and r["status"] != PAUSED and r["task"] and r["when"]
+                and not (r["rolled"] and r["rolled"] >= monday)
                 and r["created"].astimezone(CANCUN).date() < monday):
             move = None
             if r["when"] == "this_week":
@@ -510,6 +516,9 @@ def morning(dry, monday=False, state=None):
     # "remind matt too"). These tasks are left out of the deadline lists: nobody can start them yet.
     waiting = [r for r in open_rows if is_waiting(r)]
     open_rows = [r for r in open_rows if not is_waiting(r)]
+    # Paused (14 Dec): no reminders at all, only a count in the Monday post.
+    paused = [r for r in open_rows if r["status"] == PAUSED]
+    open_rows = [r for r in open_rows if r["status"] != PAUSED]
     rest = [r for r in open_rows if r["status"] != "blocked" and r["due"]]
     overdue = sorted([r for r in rest if r["due"] < t], key=lambda r: r["due"])
     today = [r for r in rest if r["due"] == t]
@@ -539,7 +548,8 @@ def morning(dry, monday=False, state=None):
     if monday:
         this_week = [r for r in open_rows if r["when"] == "this_week"]
         carried = [r for r in this_week if r["carried"] > 0]
-        parts.append(f"{len(this_week)} open tasks this week, {len(carried)} carried over from last week.")
+        parts.append(f"{len(this_week)} open tasks this week, {len(carried)} carried over from last week."
+                     + (f" :double_vertical_bar: {len(paused)} paused (no reminders)." if paused else ""))
     if waiting:
         hrs = lambda r: f"  ({r['hours']:g} h estimated)" if r["hours"] else "  (no estimate yet)"
         parts.append(f"\n:raised_hand: *Waiting for <@{MATT}>'s approval* (nobody starts these yet). "
@@ -699,10 +709,11 @@ def friday(dry, state):
     doing = sum(1 for r in open_rows if r["status"] == "doing")
     blocked = sum(1 for r in open_rows if r["status"] == "blocked")
     waiting = sum(1 for r in open_rows if is_waiting(r))
-    to_do = len(open_rows) - doing - blocked - waiting
+    paused = sum(1 for r in open_rows if r["status"] == PAUSED)
+    to_do = len(open_rows) - doing - blocked - waiting - paused
     monday = t - timedelta(days=t.weekday())
     added = sum(1 for r in all_rows if r["created"].astimezone(CANCUN).date() >= monday)
-    no_hours = sum(1 for r in open_rows if not r["hours"])
+    no_hours = sum(1 for r in open_rows if not r["hours"] and r["status"] != PAUSED)
     # Slack items since the day after last Friday's digest (so the weekend is not lost), else this Monday.
     last = state.get("friday")
     since = date.fromisoformat(last) + timedelta(days=1) if last and last < t.isoformat() else monday
@@ -730,7 +741,8 @@ def friday(dry, state):
                  f":no_entry: {blocked} blocked  ·  "
                  + (f":raised_hand: {waiting} waiting for Matt's approval  ·  " if waiting else "")
                  + f":spiral_note_pad: {to_do} to do  ·  "
-                 f"{added} new task{'s' if added != 1 else ''} added")
+                 + (f":double_vertical_bar: {paused} paused  ·  " if paused else "")
+                 + f"{added} new task{'s' if added != 1 else ''} added")
     if no_hours:
         parts.append(f":stopwatch: {no_hours} open task{'s' if no_hours != 1 else ''} still "
                      f"{'have' if no_hours != 1 else 'has'} no hours estimate.")

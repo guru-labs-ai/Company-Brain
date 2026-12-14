@@ -21,6 +21,7 @@
     --wash: rgba(11, 11, 11, 0.04);
     --todo: #959490;
     --waiting: #7e3fb5;
+    --paused: #8aa4bd;
     --doing: #2a78d6;
     --blocked: #d03b3b;
     --done: #0ca30c;
@@ -44,6 +45,7 @@
       --wash: rgba(255, 255, 255, 0.05);
       --todo: #75746e;
       --waiting: #b07ee0;
+      --paused: #4f6880;
       --doing: #3987e5;
       --open-hours: #3987e5;
       --today: #f0efec;
@@ -65,6 +67,7 @@
     --wash: rgba(255, 255, 255, 0.05);
     --todo: #75746e;
     --waiting: #b07ee0;
+    --paused: #4f6880;
     --doing: #3987e5;
     --open-hours: #3987e5;
     --today: #f0efec;
@@ -143,6 +146,7 @@
   .bar { position: absolute; top: 0; height: 12px; border-radius: 4px; min-width: 6px; }
   .bar.to_do { background: var(--todo); }
   .bar.OptZ2UGG20I { background: var(--waiting); }
+  .bar.Opt3E4JBB6T { background: var(--paused); }
   .bar.doing { background: var(--doing); }
   .bar.blocked { background: var(--blocked) repeating-linear-gradient(45deg, rgba(255,255,255,0.0) 0 4px, rgba(255,255,255,0.45) 4px 6px); }
   .bar.done { background: var(--done); opacity: 0.85; }
@@ -220,6 +224,7 @@
       <span><i class="sw" style="background:var(--todo)"></i>○ To do</span>
       <span><i class="sw" style="background:var(--doing)"></i>◐ Doing</span>
       <span><i class="sw" style="background:var(--blocked) repeating-linear-gradient(45deg,transparent 0 4px,rgba(255,255,255,.45) 4px 6px)"></i>⛔ Blocked</span>
+      <span><i class="sw" style="background:var(--paused)"></i>⏸ Paused</span>
       <span><i class="sw" style="background:var(--done);opacity:.85"></i>✓ Done</span>
       <span><i class="sw" style="background:repeating-linear-gradient(135deg,var(--blocked) 0 2px,transparent 2px 5px);border:1px solid var(--blocked)"></i>Past its deadline</span>
       <span><i style="width:2px;height:12px;background:var(--today);opacity:.4;display:inline-block"></i>Today</span>
@@ -261,6 +266,8 @@
     to_do:   { label: "To do",   icon: "○" },
     doing:   { label: "Doing",   icon: "◐" },
     blocked: { label: "Blocked", icon: "⛔" },
+    // "Opt3E4JBB6T" is the board's "Paused" status (added 14 Dec 2026): work stopped for now.
+    Opt3E4JBB6T: { label: "Paused", icon: "⏸" },
     done:    { label: "Done",    icon: "✓" }
   };
   var state = {
@@ -333,17 +340,19 @@
   }
 
   function renderTiles(tasks, today) {
-    var open = tasks.filter(function (t) { return t.status !== "done"; });
+    // Paused tasks (14 Dec) are not open work: they are counted apart and have no deadlines.
+    var paused = tasks.filter(function (t) { return t.status === "Opt3E4JBB6T"; }).length;
+    var open = tasks.filter(function (t) { return t.status !== "done" && t.status !== "Opt3E4JBB6T"; });
     var overdue = open.filter(function (t) { var d = P(t.due); return d != null && d < today; });
     var blocked = open.filter(function (t) { return t.status === "blocked"; });
     var waiting = open.filter(function (t) { return t.status === "OptZ2UGG20I"; }).length;
-    var mon = mondayOf(today), wk = tasks.filter(function (t) { return P(t.week_of) === mon; });
+    var mon = mondayOf(today), wk = tasks.filter(function (t) { return P(t.week_of) === mon && t.status !== "Opt3E4JBB6T"; });
     var h = 0, missing = 0;
     wk.forEach(function (t) { if (t.hours == null) missing++; else h += t.hours; });
     function tile(k, v, n) { return '<div class="tile"><div class="k">' + k + '</div><div class="v">' + v + '</div><div class="n">' + n + "</div></div>"; }
     document.getElementById("tiles").innerHTML =
       tile("Open tasks", open.length, open.filter(function (t) { return t.status === "doing"; }).length + " being worked on" +
-        (waiting ? ", " + waiting + " waiting for Matt's approval" : "")) +
+        (waiting ? ", " + waiting + " waiting for Matt's approval" : "") + (paused ? ", " + paused + " more paused" : "")) +
       tile("Past deadline", overdue.length, overdue.length ? "oldest " + Math.max.apply(null, overdue.map(function (t) { return Math.round((today - P(t.due)) / DAY); })) + " days late" : "nothing late") +
       tile("Blocked", blocked.length, blocked.length ? "waiting on someone" : "nothing stuck") +
       tile("Hours this week", hrs(h) || "0h", missing ? missing + " task" + (missing > 1 ? "s" : "") + " with no estimate" : "estimated, not tracked");
@@ -431,7 +440,7 @@
     }).join("");
     var by = {}, shared = 0;
     tasks.forEach(function (t) {
-      if (P(t.week_of) !== mon) return;
+      if (P(t.week_of) !== mon || t.status === "Opt3E4JBB6T") return;  // paused: no hours planned
       var os = owners(t);
       if (os.length > 1) shared++;
       os.forEach(function (k) {
