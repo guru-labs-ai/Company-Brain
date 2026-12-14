@@ -47,11 +47,12 @@ COL = {
 # Matt's approval (his voice note in #mariam-matt, 12 Dec 2026; Mariam 14 Dec: build it). Nobody works
 # on a new task until Matt has approved it and its hours, so he can pause or speed up the week himself.
 # New tasks start at Status 'Waiting for Matt'. Matt types the hours he approves in 'Approved hours'
-# and sync moves the task to To do (hours typed by anyone else are erased). While APPROVAL_ON is False new tasks still start at To do, but
-# the column, the status and the morning list already work for any task someone puts there.
-APPROVAL_ON = False
+# and sync moves the task to To do (hours typed by anyone else are erased).
+# Switched on 14 Dec 2026 (Mariam: 'make it all go live'). False = new tasks start at To do again.
+APPROVAL_ON = True
 WAITING = "OptZ2UGG20I"  # value of the Status option 'Waiting for Matt' (made 14 Dec 2026)
 MATT = "U07212P3QNS"
+MARIAM = "U0B8NJSJYQH"
 
 
 def is_waiting(r):
@@ -741,6 +742,64 @@ def save_state(state, dry):
         json.dump(state, f, indent=1, sort_keys=True)
 
 
+BOT_CHECK_LATE = timedelta(hours=2)  # Bot check runs every 30 minutes; 2 hours = 4 missed runs
+
+
+def watch_the_watchdog(state, dry):
+    """Bot check (bot-check.yml) messages Mariam when one of our bots misses its job, but nothing told
+    anyone if Bot check itself stopped or could not reach her (Mariam, 14 Dec: "it should just work,
+    and if it doesn't there should be an alert"). So every run of this bot looks at Bot check's runs:
+    if it has not run for 2 hours, or its last run failed (it fails when Slack refuses its message),
+    this bot tells Mariam privately. This bot is its own Slack app, so one broken token cannot silence
+    both. At most once a day. Never stops the board work: any error here is printed and skipped."""
+    gh, repo = os.environ.get("GH_TOKEN"), os.environ.get("GITHUB_REPOSITORY")
+    if not gh or not repo:
+        print("watchdog check skipped (not running on GitHub)")
+        return
+    try:
+        req = urllib.request.Request(
+            f"https://api.github.com/repos/{repo}/actions/workflows/bot-check.yml/runs?per_page=5",
+            headers={"Authorization": "Bearer " + gh, "Accept": "application/vnd.github+json"})
+        runs = json.load(urllib.request.urlopen(req, timeout=30)).get("workflow_runs", [])
+    except Exception as e:
+        print(f"watchdog check skipped: GitHub could not be read ({e.__class__.__name__}: {e})")
+        return
+    now = datetime.now(timezone.utc)
+    problem = None
+    if not runs:
+        problem = "has never run"
+    else:
+        gap = now - datetime.fromisoformat(runs[0]["created_at"].replace("Z", "+00:00"))
+        last_done = next((r for r in runs if r["status"] == "completed"), None)
+        if gap > BOT_CHECK_LATE:
+            problem = f"has not run for {gap.total_seconds() / 3600:.0f} hours"
+        elif last_done and last_done["conclusion"] in ("failure", "timed_out", "startup_failure"):
+            problem = "failed on its last run, so it may not be able to message you"
+    print("watchdog check:", problem or "Bot check is running")
+    today = today_local().isoformat()
+    if not problem or state.get("watchdog_told") == today:
+        return
+    link = f"https://github.com/{repo}/actions/workflows/bot-check.yml"
+    text = (f":rotating_light: *Bot check {problem}.* Bot check is the job that messages you when one of our "
+            f"bots misses its work, so until it runs again nobody hears about missed posts. <{link}|See its runs>\n"
+            f"_From the Team Board bot, at most once a day._")
+    if dry:
+        print("would message Mariam:\n" + text)
+        return
+    try:
+        def soft(method, body):
+            r = urllib.request.Request("https://slack.com/api/" + method, data=json.dumps(body).encode(),
+                headers={"Authorization": "Bearer " + TOKEN, "Content-Type": "application/json; charset=utf-8"})
+            return json.load(urllib.request.urlopen(r, timeout=30))
+        o = soft("conversations.open", {"users": MARIAM})
+        r = soft("chat.postMessage", {"channel": o["channel"]["id"], "text": text, "unfurl_links": False}) if o.get("ok") else o
+        print("watchdog warning sent to Mariam" if r.get("ok") else f"watchdog warning refused by Slack: {r.get('error')}")
+        if r.get("ok"):
+            state["watchdog_told"] = today
+    except Exception as e:
+        print(f"watchdog warning not sent ({e.__class__.__name__}: {e})")
+
+
 def auto(dry):
     """Run by the schedule every 15 minutes. GitHub starts scheduled runs hours late or skips them,
     so instead of one run per post, every run checks whether a post is due and not yet sent.
@@ -750,6 +809,8 @@ def auto(dry):
     t, wd = now.date(), now.weekday()
     state = load_state()
     sync(dry, state)  # on the first run of a new week this also rolls the week forward
+    save_state(state, dry)
+    watch_the_watchdog(state, dry)
     save_state(state, dry)
     if 9 <= now.hour < 17 and wd <= 4:
         key = "monday" if wd == 0 else "morning"

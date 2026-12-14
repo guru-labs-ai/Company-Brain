@@ -32,7 +32,8 @@ TOLD = os.path.join(HERE, "told.json")
 DRY, TEST = "--dry" in sys.argv, "--test" in sys.argv
 NOW = next((a.split("=", 1)[1] for a in sys.argv if a.startswith("--now=")), None)  # UTC, for testing
 GRACE = timedelta(minutes=90)
-NOT_CHECKED = {"bot-check.yml", "clock.yml"}  # clock: covered by the timer check; this job can't report itself
+NOT_CHECKED = {"bot-check.yml", "clock.yml"}  # clock: covered by the timer check. This job can't report itself:
+# the Team Board bot watches it instead (team_board_bot.watch_the_watchdog, 14 Dec 2026).
 REPORTS = {"Company-Brain": "https://guru-labs-ai.github.io/Company-Brain/reports-status.json",
            "Clickup-live": "https://mariamgvv.github.io/Clickup-live/reports-status.json"}
 
@@ -170,7 +171,11 @@ def main():
     head = f":mag: *Bot check, {lt:%a} {lt.day} {lt:%b}, {lt:%H:%M} Matt's time*"
     body = "\n".join(f"• {line}" for _, line in fresh) if fresh else "Test message: everything checked is working, and these messages reach you."
     foot = "\nEach problem is told once a day until it is fixed." if fresh else ""
-    if send(f"{head}\n{body}{foot}") and not DRY:
+    if not send(f"{head}\n{body}{foot}"):
+        # Fail the run on purpose: the Team Board bot watches this job and warns Mariam from its own
+        # Slack app when its last run failed (team_board_bot.watch_the_watchdog, 14 Dec 2026).
+        sys.exit("Mariam was NOT told: Slack refused the message (or SLACK_UPDATES_TOKEN is missing).")
+    if not DRY:
         keep = {k: v for k, v in told.items() if v >= (local(now).date() - timedelta(days=14)).isoformat()}
         keep.update({k: today for k, _ in fresh})
         with open(TOLD, "w", encoding="utf-8") as f:

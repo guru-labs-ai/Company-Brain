@@ -39,6 +39,7 @@ on:
 
 permissions:
   contents: write
+  actions: read   # to see that Bot check is running (watch_the_watchdog in the bot)
 
 concurrency:
   group: team-board-bot
@@ -97,6 +98,7 @@ jobs:
       - name: Run the bot
         env:
           TEAM_BOARD_TOKEN: ${{ secrets.TEAM_BOARD_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_TEAM_UPDATES_KEY }}
           PYTHONIOENCODING: utf-8
         run: python3 -I scripts/team-board/team_board_bot.py "${{ steps.pick.outputs.job }}" ${{ steps.pick.outputs.dry }}
