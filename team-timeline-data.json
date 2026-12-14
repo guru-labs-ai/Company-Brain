@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-14T05:01:00Z",
+ "updated": "2026-12-14T11:01:06Z",
  "today": "2026-12-14",
  "board_url": "https://standupeightx.slack.com/lists/T071T4U984F/F0CH74LRCTY",
  "tasks": [
@@ -19,7 +19,8 @@
    "week_of": "2026-11-30",
    "when": "this_week",
    "carried": 0,
-   "hours": 0.25
+   "hours": 0.25,
+   "approved": null
   },
   {
    "id": "Rec0CNC79CL3V",
@@ -37,7 +38,8 @@
    "week_of": "2026-12-14",
    "when": "this_week",
    "carried": 2,
-   "hours": 2
+   "hours": 2,
+   "approved": null
   },
   {
    "id": "Rec0CNLARAE49",
@@ -55,7 +57,8 @@
    "week_of": "2026-11-30",
    "when": "this_week",
    "carried": 0,
-   "hours": 0.5
+   "hours": 0.5,
+   "approved": null
   },
   {
    "id": "Rec0CP128UDCN",
@@ -73,7 +76,8 @@
    "week_of": "2026-12-14",
    "when": "this_week",
    "carried": 2,
-   "hours": 1
+   "hours": 1,
+   "approved": null
   },
   {
    "id": "Rec0CNLAQAG5P",
@@ -91,7 +95,8 @@
    "week_of": "2026-12-14",
    "when": "this_week",
    "carried": 1,
-   "hours": 1
+   "hours": 1,
+   "approved": null
   },
   {
    "id": "Rec0CNGF0NQ7Q",
@@ -109,7 +114,8 @@
    "week_of": "2026-12-14",
    "when": "this_week",
    "carried": 1,
-   "hours": 3
+   "hours": 3,
+   "approved": null
   },
   {
    "id": "Rec0CNN5AEP6G",
@@ -127,7 +133,8 @@
    "week_of": "2026-12-14",
    "when": "this_week",
    "carried": 1,
-   "hours": 6
+   "hours": 6,
+   "approved": null
   },
   {
    "id": "Rec0CNGDTALQN",
@@ -145,7 +152,8 @@
    "week_of": "2026-11-30",
    "when": "next_week",
    "carried": 0,
-   "hours": 3
+   "hours": 3,
+   "approved": null
   },
   {
    "id": "Rec0CNC79GZFD",
@@ -163,7 +171,8 @@
    "week_of": "2026-12-14",
    "when": "this_week",
    "carried": 1,
-   "hours": 3
+   "hours": 3,
+   "approved": null
   },
   {
    "id": "Rec0CND5FGQCV",
@@ -181,7 +190,8 @@
    "week_of": "2026-11-30",
    "when": "later",
    "carried": 0,
-   "hours": 10
+   "hours": 10,
+   "approved": null
   },
   {
    "id": "Rec0CND5FSCH3",
@@ -199,7 +209,8 @@
    "week_of": null,
    "when": "later",
    "carried": 0,
-   "hours": 3
+   "hours": 3,
+   "approved": null
   },
   {
    "id": "Rec0CNJ8K1YR0",
@@ -217,7 +228,8 @@
    "week_of": null,
    "when": "later",
    "carried": 0,
-   "hours": 4
+   "hours": 4,
+   "approved": null
   },
   {
    "id": "Rec0CNLAQVB5X",
@@ -235,7 +247,8 @@
    "week_of": null,
    "when": "later",
    "carried": 0,
-   "hours": 4
+   "hours": 4,
+   "approved": null
   },
   {
    "id": "Rec0CND5FDEMT",
@@ -253,7 +266,8 @@
    "week_of": null,
    "when": "later",
    "carried": 0,
-   "hours": 2
+   "hours": 2,
+   "approved": null
   },
   {
    "id": "Rec0CNLARFV41",
@@ -271,7 +285,8 @@
    "week_of": null,
    "when": "later",
    "carried": 0,
-   "hours": 1
+   "hours": 1,
+   "approved": null
   },
   {
    "id": "Rec0CPCPR81A4",
@@ -289,7 +304,8 @@
    "week_of": "2026-11-30",
    "when": "later",
    "carried": 0,
-   "hours": 0.25
+   "hours": 0.25,
+   "approved": null
   },
   {
    "id": "Rec0CP6LERD28",
@@ -307,7 +323,8 @@
    "week_of": null,
    "when": "later",
    "carried": 0,
-   "hours": 2
+   "hours": 2,
+   "approved": null
   },
   {
    "id": "Rec0CNJ7BPXBL",
@@ -325,7 +342,8 @@
    "week_of": "2026-11-30",
    "when": "later",
    "carried": 0,
-   "hours": 0.25
+   "hours": 0.25,
+   "approved": null
   },
   {
    "id": "Rec0CNL9HLPRP",
@@ -343,7 +361,8 @@
    "week_of": null,
    "when": "later",
    "carried": 0,
-   "hours": 4
+   "hours": 4,
+   "approved": null
   },
   {
    "id": "Rec0CNC79SNCT",
@@ -361,7 +380,8 @@
    "week_of": null,
    "when": "later",
    "carried": 0,
-   "hours": 1
+   "hours": 1,
+   "approved": null
   },
   {
    "id": "Rec0CNJ8KHK9Q",
@@ -379,7 +399,8 @@
    "week_of": null,
    "when": "later",
    "carried": 0,
-   "hours": null
+   "hours": null,
+   "approved": null
   },
   {
    "id": "Rec0CND5GED0V",
@@ -397,7 +418,8 @@
    "week_of": null,
    "when": "later",
    "carried": 0,
-   "hours": null
+   "hours": null,
+   "approved": null
   },
   {
    "id": "Rec0CND5FV8FP",
@@ -415,7 +437,8 @@
    "week_of": "2026-12-14",
    "when": "this_week",
    "carried": 2,
-   "hours": 0.5
+   "hours": 0.5,
+   "approved": null
   },
   {
    "id": "Rec0CN32S66UF",
@@ -433,7 +456,8 @@
    "week_of": null,
    "when": "later",
    "carried": 0,
-   "hours": 8
+   "hours": 8,
+   "approved": null
   },
   {
    "id": "Rec0CMP0Z503F",
@@ -451,7 +475,8 @@
    "week_of": "2026-12-14",
    "when": "this_week",
    "carried": 2,
-   "hours": 1
+   "hours": 1,
+   "approved": null
   },
   {
    "id": "Rec0CMW610T4H",
@@ -469,7 +494,8 @@
    "week_of": "2026-12-14",
    "when": "this_week",
    "carried": 2,
-   "hours": 6
+   "hours": 6,
+   "approved": null
   },
   {
    "id": "Rec0CMCTY9E5V",
@@ -487,7 +513,8 @@
    "week_of": "2026-12-14",
    "when": "this_week",
    "carried": 2,
-   "hours": 1
+   "hours": 1,
+   "approved": null
   },
   {
    "id": "Rec0CLWRACSSE",
@@ -505,7 +532,8 @@
    "week_of": "2026-12-14",
    "when": "this_week",
    "carried": 3,
-   "hours": 17
+   "hours": 17,
+   "approved": null
   },
   {
    "id": "Rec0CP5JMCDUP",
@@ -523,7 +551,8 @@
    "week_of": "2026-11-30",
    "when": "",
    "carried": 0,
-   "hours": null
+   "hours": null,
+   "approved": null
   },
   {
    "id": "Rec0CL6GN3YG6",
@@ -541,7 +570,8 @@
    "week_of": "2026-11-30",
    "when": "this_week",
    "carried": 2,
-   "hours": null
+   "hours": null,
+   "approved": null
   },
   {
    "id": "Rec0CPFMB7FTP",
@@ -559,7 +589,8 @@
    "week_of": "2026-11-30",
    "when": "",
    "carried": 0,
-   "hours": null
+   "hours": null,
+   "approved": null
   },
   {
    "id": "Rec0CMJ3X49JL",
@@ -577,7 +608,8 @@
    "week_of": "2026-11-30",
    "when": "this_week",
    "carried": 1,
-   "hours": null
+   "hours": null,
+   "approved": null
   },
   {
    "id": "Rec0CQFBF1BNU",
@@ -595,7 +627,8 @@
    "week_of": "2026-11-30",
    "when": "",
    "carried": 0,
-   "hours": null
+   "hours": null,
+   "approved": null
   },
   {
    "id": "Rec0CPK1GM02J",
@@ -613,7 +646,8 @@
    "week_of": "2026-11-30",
    "when": "",
    "carried": 0,
-   "hours": null
+   "hours": null,
+   "approved": null
   },
   {
    "id": "Rec0CJXU1MK55",
@@ -631,7 +665,8 @@
    "week_of": "2026-11-16",
    "when": "this_week",
    "carried": 1,
-   "hours": 2
+   "hours": 2,
+   "approved": null
   },
   {
    "id": "Rec0CKH10Q3M2",
@@ -649,7 +684,8 @@
    "week_of": "2026-11-23",
    "when": "this_week",
    "carried": 1,
-   "hours": 0.5
+   "hours": 0.5,
+   "approved": null
   },
   {
    "id": "Rec0CL7LRG316",
@@ -667,7 +703,8 @@
    "week_of": "2026-11-23",
    "when": "this_week",
    "carried": 1,
-   "hours": 3
+   "hours": 3,
+   "approved": null
   },
   {
    "id": "Rec0CKZNAHMRD",
@@ -685,7 +722,8 @@
    "week_of": "2026-11-23",
    "when": "this_week",
    "carried": 0,
-   "hours": 0.5
+   "hours": 0.5,
+   "approved": null
   },
   {
    "id": "Rec0CLS5B6J8H",
@@ -703,7 +741,8 @@
    "week_of": "2026-12-14",
    "when": "this_week",
    "carried": 2,
-   "hours": 4
+   "hours": 4,
+   "approved": null
   },
   {
    "id": "Rec0CMDGNEU6P",
@@ -721,7 +760,8 @@
    "week_of": "2026-11-30",
    "when": "this_week",
    "carried": 0,
-   "hours": 0.5
+   "hours": 0.5,
+   "approved": null
   },
   {
    "id": "Rec0CKBASBB8W",
@@ -739,7 +779,8 @@
    "week_of": "2026-12-14",
    "when": "this_week",
    "carried": 2,
-   "hours": 1.5
+   "hours": 1.5,
+   "approved": null
   },
   {
    "id": "Rec0CMJKKPGCQ",
@@ -757,7 +798,8 @@
    "week_of": "2026-12-14",
    "when": "this_week",
    "carried": 1,
-   "hours": 8
+   "hours": 8,
+   "approved": null
   },
   {
    "id": "Rec0CLQ34JCAW",
@@ -775,7 +817,8 @@
    "week_of": "2026-12-14",
    "when": "this_week",
    "carried": 2,
-   "hours": 6
+   "hours": 6,
+   "approved": null
   },
   {
    "id": "Rec0CLN9LLUNS",
@@ -793,7 +836,8 @@
    "week_of": "2026-12-14",
    "when": "this_week",
    "carried": 1,
-   "hours": 8
+   "hours": 8,
+   "approved": null
   },
   {
    "id": "Rec0CPGLDP5JM",
@@ -811,7 +855,8 @@
    "week_of": "2026-12-14",
    "when": "this_week",
    "carried": 1,
-   "hours": null
+   "hours": null,
+   "approved": null
   },
   {
    "id": "Rec0CQCA7SXH9",
@@ -829,7 +874,8 @@
    "week_of": null,
    "when": "later",
    "carried": 0,
-   "hours": null
+   "hours": null,
+   "approved": null
   },
   {
    "id": "Rec0CLEG8V4JD",
@@ -847,7 +893,8 @@
    "week_of": null,
    "when": "later",
    "carried": 0,
-   "hours": 1
+   "hours": 1,
+   "approved": null
   },
   {
    "id": "Rec0CPE6F66MP",
@@ -865,7 +912,8 @@
    "week_of": null,
    "when": "later",
    "carried": 0,
-   "hours": 2
+   "hours": 2,
+   "approved": null
   },
   {
    "id": "Rec0CM712BREU",
@@ -883,7 +931,8 @@
    "week_of": "2026-11-23",
    "when": "this_week",
    "carried": 0,
-   "hours": 2
+   "hours": 2,
+   "approved": null
   },
   {
    "id": "Rec0CLCE12LBU",
@@ -901,7 +950,8 @@
    "week_of": "2026-11-23",
    "when": "this_week",
    "carried": 0,
-   "hours": 1
+   "hours": 1,
+   "approved": null
   },
   {
    "id": "Rec0CN0Q3P0VB",
@@ -919,7 +969,8 @@
    "week_of": "2026-11-30",
    "when": "this_week",
    "carried": 0,
-   "hours": 2
+   "hours": 2,
+   "approved": null
   },
   {
    "id": "Rec0CK730H70T",
@@ -937,7 +988,8 @@
    "week_of": "2026-11-23",
    "when": "this_week",
    "carried": 1,
-   "hours": 1
+   "hours": 1,
+   "approved": null
   },
   {
    "id": "Rec0CLGASK8BE",
@@ -955,7 +1007,8 @@
    "week_of": null,
    "when": "later",
    "carried": 1,
-   "hours": 4
+   "hours": 4,
+   "approved": null
   },
   {
    "id": "Rec0CK730KE2F",
@@ -973,7 +1026,8 @@
    "week_of": "2026-12-14",
    "when": "this_week",
    "carried": 4,
-   "hours": 5
+   "hours": 5,
+   "approved": null
   },
   {
    "id": "Rec0CKF6HBHGR",
@@ -991,7 +1045,8 @@
    "week_of": null,
    "when": "later",
    "carried": 2,
-   "hours": 2
+   "hours": 2,
+   "approved": null
   },
   {
    "id": "Rec0CK8121PKP",
@@ -1009,7 +1064,8 @@
    "week_of": "2026-12-14",
    "when": "this_week",
    "carried": 4,
-   "hours": 2
+   "hours": 2,
+   "approved": null
   },
   {
    "id": "Rec0CK7310LHH",
@@ -1027,7 +1083,8 @@
    "week_of": null,
    "when": "later",
    "carried": 0,
-   "hours": 3
+   "hours": 3,
+   "approved": null
   },
   {
    "id": "Rec0CKD49A67L",
@@ -1045,7 +1102,8 @@
    "week_of": null,
    "when": "later",
    "carried": 1,
-   "hours": 10
+   "hours": 10,
+   "approved": null
   },
   {
    "id": "Rec0CKD49SE5Q",
@@ -1063,7 +1121,8 @@
    "week_of": null,
    "when": "later",
    "carried": 0,
-   "hours": 2
+   "hours": 2,
+   "approved": null
   }
  ]
 }
