@@ -247,10 +247,10 @@
 <section>
   <div class="wrap">
     <div class="eyebrow">What the team does</div>
-    <h2>Three things, plus Matt's OK. Everything else is the bot's job.</h2>
+    <h2>Three things, plus Matt's approval. Everything else is the bot's job.</h2>
     <div class="steps">
-      <div class="step"><h3>Add a task</h3><p>Add a row to the board, tap "New task" in the channel, or turn any Slack message into a task with "Add to list". Your asks in Slack become tasks the same way. Give it an hours estimate: every new task waits for Matt's OK.</p></div>
-      <div class="step"><h3>Matt approves it</h3><p>New tasks start as "Waiting for Matt", and nobody works on them yet. Matt types the hours he approves in "Approved hours", and the bot moves the task to To do. Only Matt can do this: hours typed by anyone else are erased, and a task moved on without his OK goes back to waiting.</p></div>
+      <div class="step"><h3>Add a task</h3><p>Add a row to the board, tap "New task" in the channel, or turn any Slack message into a task with "Add to list". Your asks in Slack become tasks the same way. Give it an hours estimate: every new task waits for Matt's approval.</p></div>
+      <div class="step"><h3>Matt approves it</h3><p>New tasks start as "Waiting for Matt's approval" (the first group on the board), and nobody works on them yet. Matt types the hours he approves in "Approved hours", and the bot moves the task to To do. Only Matt can do this: hours typed by anyone else are erased, and a task moved on without his approval goes back to waiting.</p></div>
       <div class="step"><h3>Work on it</h3><p>Set it to Doing. If it gets stuck, set it to Blocked and say in Details who or what it's waiting on.</p></div>
       <div class="step"><h3>Mark it Done</h3><p>That's the last click. The bot records the day, adds it to Friday's summary and, for repeating tasks, adds the next one.</p></div>
     </div>
@@ -352,7 +352,7 @@
     <h2>What we keep, and what we drop on purpose.</h2>
     <div class="map">
       <div class="map-row"><div class="from">Weekly sprint lists</div><div class="to">Weekly timeline on the board <em>· the bot rolls it over every Monday</em></div></div>
-      <div class="map-row"><div class="from">Assignee and followers</div><div class="to">One Owner per task</div></div>
+      <div class="map-row"><div class="from">Assignee and followers</div><div class="to">One or more Owners per task</div></div>
       <div class="map-row"><div class="from">Comments</div><div class="to">A Slack thread on every task</div></div>
       <div class="map-row"><div class="from">Recurring tasks</div><div class="to">"Repeats" weekly, every 2 weeks or monthly <em>· next copy added automatically</em></div></div>
       <div class="map-row"><div class="from">Priority levels</div><div class="to">One Urgent tick, so not everything becomes high</div></div>

@@ -20,7 +20,7 @@
     --border: rgba(11, 11, 11, 0.10);
     --wash: rgba(11, 11, 11, 0.04);
     --todo: #959490;
-    --waiting: #b7791f;
+    --waiting: #7e3fb5;
     --doing: #2a78d6;
     --blocked: #d03b3b;
     --done: #0ca30c;
@@ -43,7 +43,7 @@
       --border: rgba(255, 255, 255, 0.10);
       --wash: rgba(255, 255, 255, 0.05);
       --todo: #75746e;
-      --waiting: #d69e2e;
+      --waiting: #b07ee0;
       --doing: #3987e5;
       --open-hours: #3987e5;
       --today: #f0efec;
@@ -64,7 +64,7 @@
     --border: rgba(255, 255, 255, 0.10);
     --wash: rgba(255, 255, 255, 0.05);
     --todo: #75746e;
-    --waiting: #d69e2e;
+    --waiting: #b07ee0;
     --doing: #3987e5;
     --open-hours: #3987e5;
     --today: #f0efec;
@@ -216,7 +216,7 @@
       <p id="g-range"></p>
     </div>
     <div class="legend" aria-label="Legend">
-      <span><i class="sw" style="background:var(--waiting)"></i>✋ Waiting for Matt</span>
+      <span><i class="sw" style="background:var(--waiting)"></i>✋ Waiting for Matt's approval</span>
       <span><i class="sw" style="background:var(--todo)"></i>○ To do</span>
       <span><i class="sw" style="background:var(--doing)"></i>◐ Doing</span>
       <span><i class="sw" style="background:var(--blocked) repeating-linear-gradient(45deg,transparent 0 4px,rgba(255,255,255,.45) 4px 6px)"></i>⛔ Blocked</span>
@@ -257,7 +257,7 @@
   var DAY = 86400000;
   var STATUS = {
     // "OptZ2UGG20I" is how Slack stores the board's "Waiting for Matt" status (added 14 Dec 2026).
-    OptZ2UGG20I: { label: "Waiting for Matt", icon: "✋" },
+    OptZ2UGG20I: { label: "Waiting for Matt's approval", icon: "✋" },
     to_do:   { label: "To do",   icon: "○" },
     doing:   { label: "Doing",   icon: "◐" },
     blocked: { label: "Blocked", icon: "⛔" },
@@ -287,7 +287,9 @@
     return a.getUTCMonth() === b.getUTCMonth() ? a.getUTCDate() + " - " + dm(fri) : dm(mon) + " - " + dm(fri);
   }
   function hrs(h) { return h == null ? "" : (Math.round(h * 10) / 10) + "h"; }
-  function owner(t) { return t.owner && t.owner.length ? t.owner[0] : "No owner yet"; }
+  // A task can have more than one owner (Mariam, 14 Dec 2026). owners() lists them; owner() is the text shown.
+  function owners(t) { return t.owner && t.owner.length ? t.owner : ["No owner yet"]; }
+  function owner(t) { return owners(t).join(" + "); }
 
   // Where a task sits on the timeline. Start = the day it was added; end = done date, else deadline,
   // else the Friday of its week (no deadline). Later tasks with no deadline have no place on it.
@@ -305,7 +307,7 @@
 
   function filtered() {
     return DATA.tasks.filter(function (t) {
-      if (state.person !== "all" && owner(t) !== state.person) return false;
+      if (state.person !== "all" && owners(t).indexOf(state.person) < 0) return false;
       if (state.product !== "all" && (t.product || "No product") !== state.product) return false;
       return true;
     });
@@ -320,7 +322,7 @@
 
   function renderFilters() {
     var people = {}, products = {};
-    DATA.tasks.forEach(function (t) { people[owner(t)] = 1; products[t.product || "No product"] = 1; });
+    DATA.tasks.forEach(function (t) { owners(t).forEach(function (o) { people[o] = 1; }); products[t.product || "No product"] = 1; });
     var pl = Object.keys(people).sort(), pr = Object.keys(products).sort();
     document.getElementById("filters").innerHTML =
       chips("Person", "person", [["all", "Everyone"]].concat(pl.map(function (p) { return [p, p]; }))) +
@@ -341,7 +343,7 @@
     function tile(k, v, n) { return '<div class="tile"><div class="k">' + k + '</div><div class="v">' + v + '</div><div class="n">' + n + "</div></div>"; }
     document.getElementById("tiles").innerHTML =
       tile("Open tasks", open.length, open.filter(function (t) { return t.status === "doing"; }).length + " being worked on" +
-        (waiting ? ", " + waiting + " waiting for Matt" : "")) +
+        (waiting ? ", " + waiting + " waiting for Matt's approval" : "")) +
       tile("Past deadline", overdue.length, overdue.length ? "oldest " + Math.max.apply(null, overdue.map(function (t) { return Math.round((today - P(t.due)) / DAY); })) + " days late" : "nothing late") +
       tile("Blocked", blocked.length, blocked.length ? "waiting on someone" : "nothing stuck") +
       tile("Hours this week", hrs(h) || "0h", missing ? missing + " task" + (missing > 1 ? "s" : "") + " with no estimate" : "estimated, not tracked");
@@ -368,8 +370,9 @@
       if (!s) return;
       var barEnd = s.end + DAY, lateEnd = s.overdue ? today + DAY : barEnd;
       if (Math.max(barEnd, lateEnd) <= ws || s.start >= we) { hidden++; return; }
-      var key = state.group === "person" ? owner(t) : (t.product || "No product");
-      (groups[key] = groups[key] || []).push({ t: t, s: s });
+      // A shared task shows under each of its owners.
+      var keys = state.group === "person" ? owners(t) : [t.product || "No product"];
+      keys.forEach(function (key) { (groups[key] = groups[key] || []).push({ t: t, s: s }); });
     });
 
     var mon = mondayOf(today);
@@ -426,13 +429,18 @@
     document.getElementById("hweek").innerHTML = [[-1, "Last week"], [0, "This week"], [1, "Next week"]].map(function (o) {
       return '<button class="chip" data-k="hweek" data-v="' + o[0] + '" aria-pressed="' + (state.hweek === o[0]) + '">' + o[1] + "</button>";
     }).join("");
-    var by = {};
+    var by = {}, shared = 0;
     tasks.forEach(function (t) {
       if (P(t.week_of) !== mon) return;
-      var k = owner(t), r = by[k] = by[k] || { d: 0, o: 0, miss: 0, n: 0 };
-      r.n++;
-      if (t.hours == null) { r.miss++; return; }
-      if (t.status === "done") r.d += t.hours; else r.o += t.hours;
+      var os = owners(t);
+      if (os.length > 1) shared++;
+      os.forEach(function (k) {
+        var r = by[k] = by[k] || { d: 0, o: 0, miss: 0, n: 0 };
+        r.n++;
+        if (t.hours == null) { r.miss++; return; }
+        // A shared task's estimate is split evenly between its owners.
+        if (t.status === "done") r.d += t.hours / os.length; else r.o += t.hours / os.length;
+      });
     });
     var names = Object.keys(by).sort(function (a, b) { return (by[b].d + by[b].o) - (by[a].d + by[a].o); });
     if (!names.length) {
@@ -454,6 +462,7 @@
     document.getElementById("hours").innerHTML =
       '<p class="sub" style="font-size:13px;margin:0 0 6px">Week of ' + esc(weekLabel(mon)) + ". Compare these with what each person bills.</p>" +
       rows +
+      (shared ? '<p class="sub" style="font-size:13px;margin:6px 0 0">' + shared + " shared task" + (shared > 1 ? "s" : "") + " this week: " + (shared > 1 ? "their hours are" : "its hours are") + " split evenly between the owners.</p>" : "") +
       (miss ? '<p class="warn"><span aria-hidden="true">⚠️</span><span>' + miss + " task" + (miss > 1 ? "s" : "") + " in this week have no hours estimate yet, so the real totals are higher.</span></p>" : "") +
       "<details><summary>See as a table</summary><table><thead><tr><th>Person</th><th>Done</th><th>Open</th><th>Total</th><th>No estimate</th></tr></thead><tbody>" + table + "</tbody></table></details>";
   }
@@ -482,7 +491,7 @@
     var t = DATA.tasks.filter(function (z) { return z.id === id; })[0];
     if (!t) return;
     var st = STATUS[t.status] || STATUS.to_do, s = span(t, todayCancun());
-    var rows = [["Owner", owner(t)], ["Status", st.icon + " " + st.label + (t.urgent ? " · ⚡ Urgent" : "")]];
+    var rows = [[owners(t).length > 1 ? "Owners" : "Owner", owner(t)], ["Status", st.icon + " " + st.label + (t.urgent ? " · ⚡ Urgent" : "")]];
     if (t.product) rows.push(["Product", t.product]);
     rows.push(["Hours", t.hours != null ? hrs(t.hours) + " estimated" : "no estimate yet"]);
     if (t.created) rows.push(["Added", wdm(P(t.created))]);

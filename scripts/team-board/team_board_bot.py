@@ -50,7 +50,7 @@ COL = {
 # and sync moves the task to To do (hours typed by anyone else are erased).
 # Switched on 14 Dec 2026 (Mariam: 'make it all go live'). False = new tasks start at To do again.
 APPROVAL_ON = True
-WAITING = "OptZ2UGG20I"  # value of the Status option 'Waiting for Matt' (made 14 Dec 2026)
+WAITING = "OptZ2UGG20I"  # value of the Status option '✋ Waiting for Matt's approval' (made 14 Dec 2026, renamed + moved to the top the same day)
 MATT = "U07212P3QNS"
 MARIAM = "U0B8NJSJYQH"
 
@@ -528,7 +528,7 @@ def morning(dry, monday=False, state=None):
         parts.append(f"{len(this_week)} open tasks this week, {len(carried)} carried over from last week.")
     if waiting:
         hrs = lambda r: f"  ({r['hours']:g} h estimated)" if r["hours"] else "  (no estimate yet)"
-        parts.append(f"\n:raised_hand: *Waiting for <@{MATT}>'s OK* (nobody starts these yet). "
+        parts.append(f"\n:raised_hand: *Waiting for <@{MATT}>'s approval* (nobody starts these yet). "
                      "To approve one, type the hours you approve in its *Approved hours* column.\n"
                      + "\n".join(line(r, hrs(r)) for r in waiting))
     if overdue:
@@ -714,7 +714,7 @@ def friday(dry, state):
             parts += plain_digest(done, items)
     parts.append(f"\n*Week in numbers:* :white_check_mark: {len(done)} done  ·  :hammer_and_wrench: {doing} in progress  ·  "
                  f":no_entry: {blocked} blocked  ·  "
-                 + (f":raised_hand: {waiting} waiting for Matt's OK  ·  " if waiting else "")
+                 + (f":raised_hand: {waiting} waiting for Matt's approval  ·  " if waiting else "")
                  + f":spiral_note_pad: {to_do} to do  ·  "
                  f"{added} new task{'s' if added != 1 else ''} added")
     if no_hours:
