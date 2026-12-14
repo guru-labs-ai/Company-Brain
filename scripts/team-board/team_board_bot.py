@@ -47,7 +47,7 @@ COL = {
 # Matt's approval (his voice note in #mariam-matt, 12 Dec 2026; Mariam 14 Dec: build it). Nobody works
 # on a new task until Matt has approved it and its hours, so he can pause or speed up the week himself.
 # New tasks start at Status 'Waiting for Matt'. Matt types the hours he approves in 'Approved hours'
-# and sync moves the task to To do. While APPROVAL_ON is False new tasks still start at To do, but
+# and sync moves the task to To do (hours typed by anyone else are erased). While APPROVAL_ON is False new tasks still start at To do, but
 # the column, the status and the morning list already work for any task someone puts there.
 APPROVAL_ON = False
 WAITING = "OptZ2UGG20I"  # value of the Status option 'Waiting for Matt' (made 14 Dec 2026)
@@ -242,11 +242,20 @@ def sync(dry=False, state=None):
             log.append(f"Status empty -> {first}: {r['task']}")
             cells["status"] = {"select": [first]}
             r["status"] = first
-        # Matt typed the hours he approves: the task can start.
+        # Matt typed the hours he approves: the task can start. Only Matt may approve (Mariam, 14 Dec).
+        # Slack cannot lock one column, but it keeps who last edited each task: if that is not Matt,
+        # the hours are erased and the task keeps waiting. (If someone edits the task after Matt typed
+        # and before this run, his hours are erased too: it fails safe and shows in his list again.)
         if WAITING and r["status"] == WAITING and r["approved"]:
-            log.append(f"approved by Matt ({r['approved']} h) -> To do: {r['task']}")
-            cells["status"] = {"select": ["to_do"]}
-            r["status"] = "to_do"
+            if r["updated_by"] == MATT:
+                log.append(f"approved by Matt ({r['approved']} h) -> To do: {r['task']}")
+                cells["status"] = {"select": ["to_do"]}
+                r["status"] = "to_do"
+            else:
+                log.append(f"Approved hours typed by {r['updated_by'] or 'someone'}, not Matt: erased, "
+                           f"still waiting: {r['task']}")
+                cells["approved"] = {"number": []}
+                r["approved"] = None
         # Someone ticked Completed but left Status alone: treat it as Done.
         if r["completed"] and not done and not r["done_on"]:
             log.append(f"ticked -> Done: {r['task']}")
