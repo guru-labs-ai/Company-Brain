@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-14T17:15:41Z",
+ "updated": "2026-12-14T18:01:02Z",
  "today": "2026-12-14",
  "board_url": "https://standupeightx.slack.com/lists/T071T4U984F/F0CH74LRCTY",
  "tasks": [
@@ -748,11 +748,12 @@
    "id": "Rec0CLS5B6J8H",
    "task": "AI Sponsor D3: small-model comparison on the 96 test conversations, with Mariam",
    "product": "AI Sponsor",
-   "status": "doing",
+   "status": "Opt3E4JBB6T",
    "type": "research",
    "urgent": false,
    "owner": [
-    "Mubashir"
+    "Mubashir",
+    "Mariam"
    ],
    "created": "2026-11-24",
    "due": "2026-12-04",
@@ -824,7 +825,7 @@
    "id": "Rec0CLQ34JCAW",
    "task": "AI Sponsor B4: test suite as the release gate",
    "product": "AI Sponsor",
-   "status": "doing",
+   "status": "Opt3E4JBB6T",
    "type": "build",
    "urgent": false,
    "owner": [
@@ -1071,7 +1072,7 @@
    "id": "Rec0CK8121PKP",
    "task": "Rekindle: move code and domain off Polsia",
    "product": "Rekindle",
-   "status": "doing",
+   "status": "Opt3E4JBB6T",
    "type": "build",
    "urgent": false,
    "owner": [
