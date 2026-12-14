@@ -223,6 +223,7 @@ def sync(dry=False, state=None):
     rolling = state.get("rolled", "") < monday.isoformat()
     log = []
     seen = []
+    was_waiting = set(state.get("waiting", []))  # tasks that were Waiting for Matt at the last run
     for r in rows():
         seen.append(r)
         if not r["task"] and not r["owner"]:
@@ -242,6 +243,20 @@ def sync(dry=False, state=None):
             log.append(f"Status empty -> {first}: {r['task']}")
             cells["status"] = {"select": [first]}
             r["status"] = first
+        # Only Matt lets a task out of 'Waiting for Matt' (Mariam, 14 Dec). Slack cannot lock Status,
+        # so the bot remembers which tasks were waiting at its last run. If one has moved on (or got
+        # ticked Completed) and Matt was not the last to edit it, it goes back to Waiting for Matt.
+        # The bot's own move after Matt's approval is fine. Same catch as the hours: someone editing
+        # the task after Matt moved it, before this run, sends it back too (fails safe).
+        if (WAITING and r["id"] in was_waiting and r["updated_by"] not in (MATT, BOT_USER)
+                and (r["status"] != WAITING or r["completed"])):
+            what = "ticked Completed" if r["status"] == WAITING else f"moved to {r['status'] or 'no status'}"
+            log.append(f"{what} by {r['updated_by'] or 'someone'} without Matt's OK -> back to Waiting: {r['task']}")
+            if r["status"] != WAITING:
+                cells["status"] = {"select": [WAITING]}
+            if r["completed"]:
+                cells["completed"] = {"checkbox": False}
+            r["status"], r["completed"], done = WAITING, False, False
         # Matt typed the hours he approves: the task can start. Only Matt may approve (Mariam, 14 Dec).
         # Slack cannot lock one column, but it keeps who last edited each task: if that is not Matt,
         # the hours are erased and the task keeps waiting. (If someone edits the task after Matt typed
@@ -350,6 +365,7 @@ def sync(dry=False, state=None):
         if cells and not dry:
             update(r["id"], **cells)
     print("\n".join(log) or "sync: nothing to change")
+    state["waiting"] = sorted(r["id"] for r in seen if WAITING and r["status"] == WAITING)
     if rolling and not dry:
         state["rolled"] = t.isoformat()
     announce_new_people(seen, state, dry)
