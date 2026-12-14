@@ -387,16 +387,20 @@ def sync(dry=False, state=None):
 
 
 BOT_USER = "U0CH3P9AW2Z"  # the Team Board bot itself
-# 30 Nov: Slack's own "Notify when field changes" alert on Owner and Watchers is being tried
-# instead, because it posts straight away (the bot only runs every few hours). While it is,
-# the bot keeps track of who is on each task but posts nothing. True turns the bot's message back on.
-ANNOUNCE_PEOPLE = False
+# 30 Nov: Slack's own "Notify when field changes" alert on Owner and Watchers was tried instead,
+# because the bot only ran every few hours then. 14 Dec (Mariam): Slack's alert also pinged people
+# about tasks they gave themselves, and it can't tell who made the change, so it was switched off and
+# the bot's message is back on (the bot runs every 15 min now). Her rule: you only hear about a task
+# when SOMEONE ELSE makes you its owner, plus the deadline, blocked, Monday and Friday posts.
+# Watchers get no message any more. False = the bot keeps track of owners but posts nothing.
+ANNOUNCE_PEOPLE = True
 
 
 def announce_new_people(all_rows, state, dry):
-    """The board's Owner and Watchers columns are silent (no Slack notifications), so the bot tells
-    people itself, once, when they are made owner of a task or added as a watcher (Mariam, 30 Nov).
-    Never for edits or weekly moves. Nobody is told about a task they put themselves on.
+    """The board's Owner column is silent (no Slack notifications), so the bot tells people itself,
+    once, when someone else makes them owner of a task (Mariam, 30 Nov; 14 Dec: owners only, no
+    watchers). Never for edits or weekly moves. Nobody is told about a task they put themselves on.
+    A task can have several owners: only the person just added is tagged.
     posted.json remembers who was on each task; on the very first run it only remembers."""
     now = {r["id"]: {"o": sorted(r["owner"]), "w": sorted(r["watchers"])} for r in all_rows if r["task"]}
     known = state.get("people")
@@ -411,13 +415,11 @@ def announce_new_people(all_rows, state, dry):
             self_added = set(r["created_by"]) if before is None else {r["updated_by"]}
             link = f"<{BOARD_URL}?record_id={r['id']}|{r['task']}>"
             old_o = set(before["o"]) if before else set()
-            old_w = set(before["w"]) if before else set()
+            # Matt's approval (14 Dec): nobody starts a task that is still waiting for him.
+            note = "  (waiting for Matt's approval, don't start yet)" if WAITING and r["status"] == WAITING else ""
             for u in r["owner"]:
                 if u not in old_o and u not in self_added:
-                    lines.append(f"• <@{u}> is now the owner of {link}")
-            for u in r["watchers"]:
-                if u not in old_w and u not in self_added and u not in r["owner"]:
-                    lines.append(f"• <@{u}> was added as a watcher on {link}")
+                    lines.append(f"• <@{u}> is now the owner of {link}{note}")
     if lines and ANNOUNCE_PEOPLE:
         post(":wave: *New on the Team board*\n" + "\n".join(lines), dry)
     elif lines:
