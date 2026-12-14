@@ -51,6 +51,7 @@ COL = {
 # Switched on 14 Dec 2026 (Mariam: 'make it all go live'). False = new tasks start at To do again.
 APPROVAL_ON = True
 WAITING = "OptZ2UGG20I"  # value of the Status option '✋ Waiting for Matt's approval' (made 14 Dec 2026, renamed + moved to the top the same day)
+# 14 Dec 2026: the board's 'To do' status is now called 'Approved' (Mariam). Its value is still "to_do".
 # '⏸ Paused' (Mariam, 14 Dec 2026): work stopped for now by decision, e.g. the company reset to January.
 # Paused tasks get no reminders: they are left out of the daily lists, overdue, stuck, no owner and no
 # estimate, and they are not carried over each week. The Monday and Friday posts only count them.
@@ -281,7 +282,7 @@ def sync(dry=False, state=None):
         # and before this run, his hours are erased too: it fails safe and shows in his list again.)
         if WAITING and r["status"] == WAITING and r["approved"]:
             if r["updated_by"] == MATT:
-                log.append(f"approved by Matt ({r['approved']} h) -> To do: {r['task']}")
+                log.append(f"approved by Matt ({r['approved']} h) -> Approved: {r['task']}")
                 cells["status"] = {"select": ["to_do"]}
                 r["status"] = "to_do"
             else:
@@ -740,7 +741,7 @@ def friday(dry, state):
     parts.append(f"\n*Week in numbers:* :white_check_mark: {len(done)} done  ·  :hammer_and_wrench: {doing} in progress  ·  "
                  f":no_entry: {blocked} blocked  ·  "
                  + (f":raised_hand: {waiting} waiting for Matt's approval  ·  " if waiting else "")
-                 + f":spiral_note_pad: {to_do} to do  ·  "
+                 + f":spiral_note_pad: {to_do} approved, not started  ·  "
                  + (f":double_vertical_bar: {paused} paused  ·  " if paused else "")
                  + f"{added} new task{'s' if added != 1 else ''} added")
     if no_hours:

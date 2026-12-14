@@ -250,8 +250,8 @@
     <h2>Three things, plus Matt's approval. Everything else is the bot's job.</h2>
     <div class="steps">
       <div class="step"><h3>Add a task</h3><p>Add a row to the board, tap "New task" in the channel, or turn any Slack message into a task with "Add to list". Your asks in Slack become tasks the same way. Give it an hours estimate: every new task waits for Matt's approval.</p></div>
-      <div class="step"><h3>Matt approves it</h3><p>New tasks start as "Waiting for Matt's approval" (the first group on the board), and nobody works on them yet. Matt types the hours he approves in "Approved hours", and the bot moves the task to To do. Only Matt can do this: hours typed by anyone else are erased, and a task moved on without his approval goes back to waiting.</p></div>
-      <div class="step"><h3>Work on it</h3><p>Set it to Doing. If it gets stuck, set it to Blocked and say in Details who or what it's waiting on. If the work is stopped for now, set it to ⏸ Paused: the bot stops reminding anyone about it until it goes back to To do.</p></div>
+      <div class="step"><h3>Matt approves it</h3><p>New tasks start as "Waiting for Matt's approval" (the first group on the board), and nobody works on them yet. Matt types the hours he approves in "Approved hours", and the bot moves the task to Approved. Only Matt can do this: hours typed by anyone else are erased, and a task moved on without his approval goes back to waiting.</p></div>
+      <div class="step"><h3>Work on it</h3><p>Set it to Doing. If it gets stuck, set it to Blocked and say in Details who or what it's waiting on. If the work is stopped for now, set it to ⏸ Paused: the bot stops reminding anyone about it until it goes back to Approved or Doing.</p></div>
       <div class="step"><h3>Mark it Done</h3><p>That's the last click. The bot records the day, adds it to Friday's summary and, for repeating tasks, adds the next one.</p></div>
     </div>
   </div>
@@ -272,7 +272,7 @@
         <div class="rows">
           <div class="row"><div class="t">Newsletter issue 4</div><div class="meta"><span class="chip c-prod prod-narrow">AI Sponsor</span><span class="chip c-prod prod-wide">AI Sponsor</span><span class="chip c-doing">Doing</span><span class="av" style="background:#fda4af">M</span></div></div>
           <div class="row"><div class="t">Checkout test on live site</div><div class="meta"><span class="chip c-prod prod-narrow">DRM</span><span class="chip c-prod prod-wide">DRM</span><span class="chip c-blocked">Blocked</span><span class="av" style="background:#93c5fd">B</span></div></div>
-          <div class="row"><div class="t">Landing page copy</div><div class="meta"><span class="chip c-prod prod-narrow">Rebuild</span><span class="chip c-prod prod-wide">Rebuild</span><span class="chip c-todo">To do</span><span class="av" style="background:#fda4af">M</span></div></div>
+          <div class="row"><div class="t">Landing page copy</div><div class="meta"><span class="chip c-prod prod-narrow">Rebuild</span><span class="chip c-prod prod-wide">Rebuild</span><span class="chip c-todo">Approved</span><span class="av" style="background:#fda4af">M</span></div></div>
           <div class="row"><div class="t done">Scan report for new sign-ups</div><div class="meta"><span class="chip c-prod prod-narrow">QA Guru</span><span class="chip c-prod prod-wide">QA Guru</span><span class="chip c-done">Done</span><span class="av" style="background:#93c5fd">B</span></div></div>
         </div>
       </div>

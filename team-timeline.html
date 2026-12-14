@@ -221,7 +221,7 @@
     </div>
     <div class="legend" aria-label="Legend">
       <span><i class="sw" style="background:var(--waiting)"></i>✋ Waiting for Matt's approval</span>
-      <span><i class="sw" style="background:var(--todo)"></i>○ To do</span>
+      <span><i class="sw" style="background:var(--todo)"></i>○ Approved</span>
       <span><i class="sw" style="background:var(--doing)"></i>◐ Doing</span>
       <span><i class="sw" style="background:var(--blocked) repeating-linear-gradient(45deg,transparent 0 4px,rgba(255,255,255,.45) 4px 6px)"></i>⛔ Blocked</span>
       <span><i class="sw" style="background:var(--paused)"></i>⏸ Paused</span>
@@ -263,7 +263,7 @@
   var STATUS = {
     // "OptZ2UGG20I" is how Slack stores the board's "Waiting for Matt" status (added 14 Dec 2026).
     OptZ2UGG20I: { label: "Waiting for Matt's approval", icon: "✋" },
-    to_do:   { label: "To do",   icon: "○" },
+    to_do:   { label: "Approved", icon: "○" },  // renamed from "To do" on the board, 14 Dec 2026
     doing:   { label: "Doing",   icon: "◐" },
     blocked: { label: "Blocked", icon: "⛔" },
     // "Opt3E4JBB6T" is the board's "Paused" status (added 14 Dec 2026): work stopped for now.
