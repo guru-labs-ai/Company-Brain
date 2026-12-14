@@ -251,7 +251,7 @@
     <div class="steps">
       <div class="step"><h3>Add a task</h3><p>Add a row to the board, tap "New task" in the channel, or turn any Slack message into a task with "Add to list". Your asks in Slack become tasks the same way. Give it an hours estimate: every new task waits for Matt's approval.</p></div>
       <div class="step"><h3>Matt approves it</h3><p>New tasks start as "Waiting for Matt's approval" (the first group on the board), and nobody works on them yet. Matt types the hours he approves in "Approved hours", and the bot moves the task to Approved. Only Matt can do this: hours typed by anyone else are erased, and a task moved on without his approval goes back to waiting.</p></div>
-      <div class="step"><h3>Work on it</h3><p>Set it to Doing. If it gets stuck, set it to Blocked and say in Details who or what it's waiting on. If the work is stopped for now, set it to ⏸ Paused: the bot stops reminding anyone about it until it goes back to Approved or Doing.</p></div>
+      <div class="step"><h3>Work on it</h3><p>Set it to Doing. If it gets stuck, set it to Blocked and say in Details who or what it's waiting on. If the work is stopped for now, set it to ⏸ Paused: its owners get a message in #team-board to stop work on it, and the bot stops reminding anyone about it. When it goes back to Approved or Doing, the owners get a message again.</p></div>
       <div class="step"><h3>Mark it Done</h3><p>That's the last click. The bot records the day, adds it to Friday's summary and, for repeating tasks, adds the next one.</p></div>
     </div>
   </div>
@@ -299,7 +299,7 @@
     <div class="week">
       <div class="day"><div class="when">Mon<small>9:00</small></div><p>New week. Unfinished tasks roll forward, carry-overs are counted, and anything stuck for 3 weeks is called out.</p></div>
       <div class="day"><div class="when">Tue to Fri<small>9:00</small></div><p>Deadlines. Overdue, blocked, due today and tomorrow, owners tagged. Silent when nothing is due.</p></div>
-      <div class="day"><div class="when">All day<small>every 3 hours</small></div><p>Quiet upkeep. Done dates, repeating tasks, new tasks put in the right week. No messages.</p></div>
+      <div class="day"><div class="when">All day<small>every 15 minutes</small></div><p>Quiet upkeep. Done dates, repeating tasks, new tasks put in the right week. You only get a message when someone else makes you a task's owner, or pauses or restarts your task.</p></div>
       <div class="day"><div class="when">Fri<small>16:00</small></div><p>Shipped this week. Everything finished, grouped by product. The one post worth reading.</p></div>
     </div>
   </div>

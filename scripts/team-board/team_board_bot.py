@@ -389,6 +389,7 @@ def sync(dry=False, state=None):
     if rolling and not dry:
         state["rolled"] = t.isoformat()
     announce_new_people(seen, state, dry)
+    announce_paused(seen, state, dry)
     if own_state:
         save_state(state, dry)
 
@@ -433,6 +434,46 @@ def announce_new_people(all_rows, state, dry):
         print("would announce (turned off):\n" + "\n".join(lines))
     if not dry:
         state["people"] = now
+
+
+# Paused tasks (Mariam, 14 Dec 2026): owners "get a notification that those tasks are paused, so they
+# know they shouldn't work on those tasks anymore, at least for now". When someone else pauses a task,
+# its owners are tagged once in #team-board, grouped per person. When it is set back to Approved, Doing
+# or Blocked they are tagged again so they know it is back on. Nobody is told about a change they made
+# themselves. posted.json remembers which tasks were paused at the last run; with no list yet every
+# paused task counts as new (so the first run told everyone about the tasks paused on 14 Dec).
+# False = the bot keeps track but posts nothing.
+ANNOUNCE_PAUSED = True
+BACK_ON = {"to_do": "Approved", "doing": "Doing", "blocked": "Blocked"}
+
+
+def announce_paused(all_rows, state, dry):
+    was = set(state.get("paused", []))
+    now = {r["id"] for r in all_rows if r["task"] and r["status"] == PAUSED}
+    stopped, back = {}, []
+    for r in all_rows:
+        if not r["task"]:
+            continue
+        tell = [u for u in r["owner"] if u != r["updated_by"]]
+        link = f"<{BOARD_URL}?record_id={r['id']}|{r['task']}>"
+        if r["id"] in now and r["id"] not in was:
+            for u in tell:
+                stopped.setdefault(u, []).append(link)
+        elif r["id"] in was and r["id"] not in now and r["status"] in BACK_ON and tell:
+            back.append(f"• {who(tell)}  {link}  (now {BACK_ON[r['status']]})")
+    parts = []
+    if stopped:
+        parts.append(":double_vertical_bar: *Paused for now: please stop work on these*\n"
+                     "The bot won't remind you about them. You'll get a message here when one is back on.\n"
+                     + "\n".join(f"\n<@{u}>\n" + "\n".join(f"• {l}" for l in links) for u, links in stopped.items()))
+    if back:
+        parts.append(":arrow_forward: *Back on: no longer paused*\n" + "\n".join(back))
+    if parts and ANNOUNCE_PAUSED:
+        post("\n\n".join(parts), dry)
+    elif parts:
+        print("would announce (turned off):\n" + "\n\n".join(parts))
+    if not dry:
+        state["paused"] = sorted(now)
 
 
 def who(users):
