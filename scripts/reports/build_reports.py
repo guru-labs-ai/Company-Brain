@@ -93,16 +93,19 @@ PRIVATE_TAGS = {"matt"}
 PRIVATE_WORDS = re.compile(r"\$|\bcard\b|inbox|password|1password|salary|refund|invoice|payment|seats?\b|"
                            r"subscription|bank|personal|email management", re.I)
 HIDE_GROUPS = {UNTAGGED, "Operations"}
-# "OptZ2UGG20I" = the board's "Waiting for Matt's approval" status (14 Dec 2026): not started, so it counts as to do.
+# "OptZ2UGG20I" = the board's "Waiting for Matt's approval" status (14 Dec 2026): open, shown on its own so
+# Matt sees what waits for him. "to_do" is called "Approved" on the board since 14 Dec; the pages say
+# "Not started", because ClickUp's to-do tasks share that bucket and Matt never approved those.
 # "Opt3E4JBB6T" = "⏸ Paused" (14 Dec 2026): work stopped for now. Its bucket is not in OPEN, so paused
-# tasks are left out of every open count (they are not blocked, and nobody is working on them).
-BOARD_STATUS = {"done": "done", "doing": "active", "to_do": "todo", "blocked": "blocked", "OptZ2UGG20I": "todo",
+# tasks are left out of every open count (they are not blocked, and nobody is working on them); the
+# pages show how many there are.
+BOARD_STATUS = {"done": "done", "doing": "active", "to_do": "todo", "blocked": "blocked", "OptZ2UGG20I": "waiting",
                 "Opt3E4JBB6T": "paused"}
 # One person marking this many ClickUp tasks done on one day is a catch-up, not that day's
 # work (14 Nov 2026: 38 closed in one go, 29 of them created before November). Those are
 # kept out of the done counts and named in a note instead.
 BULK_CLOSES = 10
-OPEN = ("active", "todo", "blocked", "hold")
+OPEN = ("active", "waiting", "todo", "blocked", "hold")
 
 
 # ---------------------------------------------------------------- ClickUp
@@ -347,6 +350,7 @@ th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right;white
 th{color:var(--muted);font-weight:600;font-size:12px}
 ul.items{margin:0;padding-left:18px}ul.items li{margin:3px 0}.who{color:var(--muted);font-size:12.5px}
 .prod{font-weight:600;margin:12px 0 4px}.note{color:var(--muted);font-size:12.5px}
+th,td:first-child{white-space:normal}th{vertical-align:bottom}@media (max-width:480px){th,td{padding:6px 5px}}
 """
 
 
@@ -360,7 +364,7 @@ def page(title, subtitle, body, generated, sources, note_extra):
 <header><h1>{esc(title)}</h1>
 <div class="sub">{subtitle} · <span class="live">Updated {generated.strftime('%d %b %Y, %H:%M')} UTC</span> from {sources}</div></header>
 {body}
-<p class="note">Built automatically three times a day. {note_extra}Weeks run Monday to Sunday, Cancun time. Task names are shown only for finished, in-progress and blocked work; private items are counted but not named. If this date is more than a day old, the update has failed and Mariam gets a Slack alert.</p>
+<p class="note">Built automatically three times a day. {note_extra}Weeks run Monday to Sunday, Cancun time. Not started = approved on the Team board, or still to do in ClickUp. Paused tasks are counted but left out of open work. Task names are shown only for finished, in-progress, waiting and blocked work; private items are counted but not named. If this date is more than a day old, the update has failed and Mariam gets a Slack alert.</p>
 </div></body></html>
 """
 
@@ -393,19 +397,20 @@ def week_card(week, tasks, open_now, today, use_clickup):
             f'{bar}<div class="chips">{"".join(chips)}</div></div>')
 
 
-def product_table(done, open_now):
+def product_table(done, open_now, paused=()):
     rows = {}
-    for t in done + open_now:
-        r = rows.setdefault(t["product"], {"done": 0, "active": 0, "todo": 0, "blocked": 0, "hold": 0})
+    for t in done + open_now + list(paused):
+        r = rows.setdefault(t["product"], {"done": 0, "active": 0, "waiting": 0, "todo": 0, "blocked": 0, "hold": 0, "paused": 0})
         r[t["bucket"]] += 1
-    order = sorted(rows.items(), key=lambda kv: -sum(kv[1].values()))
+    order = sorted(rows.items(), key=lambda kv: -sum(v for k, v in kv[1].items() if k != "paused"))
     body = "".join(
-        f"<tr><td>{esc(p)}</td><td class='g'>{r['done']}</td><td class='y'>{r['active']}</td><td>{r['todo']}</td>"
-        f"<td class='r'>{r['blocked'] + r['hold']}</td></tr>" for p, r in order)
+        f"<tr><td>{esc(p)}</td><td class='g'>{r['done']}</td><td class='y'>{r['active']}</td><td class='v'>{r['waiting']}</td>"
+        f"<td>{r['todo']}</td><td class='r'>{r['blocked'] + r['hold']}</td><td class='b'>{r['paused']}</td></tr>" for p, r in order)
     if not body:
         return '<div class="panel"><h2>By product</h2><p class="note">Nothing yet.</p></div>'
     return ('<div class="panel"><h2>By product</h2><div class="scroll"><table><tr><th>Product</th><th>Done</th>'
-            '<th>Doing</th><th>To do</th><th>Blocked</th></tr>' + body + "</table></div></div>")
+            '<th>Doing</th><th>Waiting for Matt</th><th>Not started</th><th>Blocked</th><th>Paused</th></tr>'
+            + body + "</table></div></div>")
 
 
 def people_table(done, open_now):
@@ -510,9 +515,11 @@ def master_board(done, open_now):
                 + rows(stuck, "■ Blocked", "r") + rows(nxt, "→ Next up", "b"))
         if not body:
             body = '<p class="note">Nothing open or finished in these weeks.</p>'
-        counts = {k: sum(1 for t in by_prod[p] if t["bucket"] == k) for k in ("done", "active", "todo")}
+        counts = {k: sum(1 for t in by_prod[p] if t["bucket"] == k) for k in ("done", "active", "waiting", "todo")}
+        wait_chip = f'<span class="chip v">{counts["waiting"]} waiting for Matt</span>' if counts["waiting"] else ""
         cards.append(f'<div class="panel"><h2>{esc(p)}</h2><div class="chips"><span class="chip g">{counts["done"]} done</span>'
-                     f'<span class="chip y">{counts["active"]} doing</span><span class="chip">{counts["todo"]} to do</span></div>{body}</div>')
+                     f'<span class="chip y">{counts["active"]} doing</span>{wait_chip}'
+                     f'<span class="chip">{counts["todo"]} not started</span></div>{body}</div>')
     hidden = sum(len(by_prod[p]) for p in by_prod if p in HIDE_GROUPS)
     note = (f'<p class="note">{hidden} admin or untagged tasks are not shown here. Give tasks a product on the Team board '
             f'and they appear on the right card.</p>') if hidden else ""
@@ -567,6 +574,8 @@ def build():
 
     tasks = board_tasks + cu_tasks
     open_now = [t for t in tasks if t["bucket"] in OPEN]
+    paused = [t for t in tasks if t["bucket"] == "paused"]
+    waiting = [t for t in open_now if t["bucket"] == "waiting"]
     parts = ["the Slack Team board"] + (["Slack chats"] if slack else []) + (["ClickUp"] if use_clickup else [])
     sources = ", ".join(parts[:-1]) + " and " + parts[-1] if len(parts) > 1 else parts[0]
     if use_clickup:
@@ -588,13 +597,16 @@ def build():
         kpi_row([
             (len(done2), "Done in these two weeks", "g"),
             (sum(1 for t in open_now if t["bucket"] == "active"), "Doing now", "y"),
-            (sum(1 for t in open_now if t["bucket"] == "todo"), "To do", "v"),
+            (len(waiting), "Waiting for Matt's approval", "v"),
+            (sum(1 for t in open_now if t["bucket"] == "todo"), "Not started", ""),
             (len(blocked), "Blocked", "r"),
+            (len(paused), "Paused", "b"),
             (len(new2), "New tasks added", "b"),
             (who_count(done2), "People with tasks", "v"),
         ]),
         '<div class="sprints">' + "".join(week_card(w, tasks, open_now, today, use_clickup) for w in weeks2) + "</div>",
-        product_table(done2, open_now),
+        product_table(done2, open_now, paused),
+        item_list("Waiting for Matt's approval", waiting),
         item_list("Finished in these two weeks", done2, dated=True),
         item_list("Blocked", blocked),
         slack_section(slack, start2, end, "From Slack chats, these two weeks"),
@@ -630,7 +642,7 @@ def build():
         '<div class="panel"><h2>Week by week</h2><div class="scroll"><table><tr><th>Week</th><th>Done</th>'
         f'<th>On Team board</th>{cu_head}<th>New tasks</th></tr>' + trend + "</table></div>"
         '<p class="note">The current week is still running.</p></div>',
-        product_table(donem, open_now),
+        product_table(donem, open_now, paused),
         item_list("Finished in these four weeks", donem, limit_per_product=15, dated=True),
         slack_section(slack, startm, end, "From Slack chats, these four weeks"),
         people_table(donem, open_now),
@@ -642,7 +654,8 @@ def build():
     donew = done_in(tasks, this_week, end)
     bodys = "".join([
         week_card(this_week, tasks, open_now, today, use_clickup),
-        product_table(donew, open_now),
+        product_table(donew, open_now, paused),
+        item_list("Waiting for Matt's approval", waiting),
         item_list("Being worked on now", [t for t in open_now if t["bucket"] == "active"]),
         item_list("Blocked", blocked),
         item_list("Finished this week", donew, dated=True),
@@ -662,7 +675,8 @@ def build():
         "generated_at": now.isoformat(),
         "sources": {"slack_items": len(slack.get("items", [])) if slack else None, "team_board": len(board_tasks), "clickup": len(cu_tasks) if use_clickup else None,
                     "clickup_left_out": cu_left_out if use_clickup else None},
-        "two_week": {"from": start2.isoformat(), "to": end.isoformat(), "done": len(done2), "open": len(open_now)},
+        "two_week": {"from": start2.isoformat(), "to": end.isoformat(), "done": len(done2), "open": len(open_now),
+                     "waiting_for_matt": len(waiting), "paused": len(paused)},
         "monthly": {"from": startm.isoformat(), "to": end.isoformat(), "done": len(donem), "new": len(newm)},
     }
     write("reports-status.json", json.dumps(status, indent=2) + "\n")
