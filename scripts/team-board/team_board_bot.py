@@ -66,6 +66,14 @@ def is_waiting(r):
     return bool(WAITING) and r["status"] == WAITING and not r["approved"]
 
 
+def mariams_own(r):
+    """Mariam's own tasks skip Matt's approval (Mariam, 15 Dec 2026: 'I don't need Matt's approval,
+    everyone else does'). Her own = she is an owner and every other owner is Matt. A task with no owner
+    yet is not hers, so a task she makes for someone else still waits for Matt."""
+    owners = set(r["owner"])
+    return MARIAM in owners and owners <= {MARIAM, MATT}
+
+
 # The "Week" column holds readable headings like "9 - 13 Nov 2026" for the Timeline view.
 # Slack does not let a bot add options to a column, so every week was created in advance
 # (12 Nov 2026), one option per Monday from FIRST_WEEK to LAST_WEEK, value "wYYYYMMDD",
@@ -246,7 +254,7 @@ def sync(dry=False, state=None):
         # Tasks from the form or "Add to list" arrive with no Status: start them at To do, or at
         # 'Waiting for Matt' once his approval is switched on.
         if not r["status"] and not r["completed"]:
-            first = WAITING if (APPROVAL_ON and WAITING) else "to_do"
+            first = WAITING if (APPROVAL_ON and WAITING and not mariams_own(r)) else "to_do"
             log.append(f"Status empty -> {first}: {r['task']}")
             cells["status"] = {"select": [first]}
             r["status"] = first
@@ -255,7 +263,8 @@ def sync(dry=False, state=None):
         # On the very first run there is no list of known tasks yet, so nothing moves.
         known = state.get("people")
         if (APPROVAL_ON and WAITING and known is not None and r["id"] not in known
-                and r["status"] != WAITING and MATT not in r["created_by"] and BOT_USER not in r["created_by"]):
+                and r["status"] != WAITING and MATT not in r["created_by"] and BOT_USER not in r["created_by"]
+                and not mariams_own(r)):
             log.append(f"new task set to {r['status'] or 'Completed'} by {r['updated_by'] or 'someone'} "
                        f"without Matt's approval -> Waiting: {r['task']}")
             cells["status"] = {"select": [WAITING]}
@@ -268,7 +277,7 @@ def sync(dry=False, state=None):
         # The bot's own move after Matt's approval is fine. Same catch as the hours: someone editing
         # the task after Matt moved it, before this run, sends it back too (fails safe).
         if (WAITING and r["id"] in was_waiting and r["updated_by"] not in (MATT, BOT_USER)
-                and (r["status"] != WAITING or r["completed"])):
+                and (r["status"] != WAITING or r["completed"]) and not mariams_own(r)):
             what = "ticked Completed" if r["status"] == WAITING else f"moved to {r['status'] or 'no status'}"
             log.append(f"{what} by {r['updated_by'] or 'someone'} without Matt's OK -> back to Waiting: {r['task']}")
             if r["status"] != WAITING:
@@ -276,6 +285,12 @@ def sync(dry=False, state=None):
             if r["completed"]:
                 cells["completed"] = {"checkbox": False}
             r["status"], r["completed"], done = WAITING, False, False
+        # Mariam's own task never waits for Matt (15 Dec). The board's Status column starts every new
+        # row at Waiting, so her new tasks (and any of hers still waiting) move straight to Approved.
+        if WAITING and r["status"] == WAITING and not r["approved"] and mariams_own(r):
+            log.append(f"Mariam's own task, no approval needed -> Approved: {r['task']}")
+            cells["status"] = {"select": ["to_do"]}
+            r["status"] = "to_do"
         # Matt typed the hours he approves: the task can start. Only Matt may approve (Mariam, 14 Dec).
         # Slack cannot lock one column, but it keeps who last edited each task: if that is not Matt,
         # the hours are erased and the task keeps waiting. (If someone edits the task after Matt typed
