@@ -1,8 +1,8 @@
 {
-  "generated_at": "2026-12-15T08:57:55.041728+00:00",
+  "generated_at": "2026-12-15T12:01:05.352544+00:00",
   "sources": {
     "slack_items": 144,
-    "team_board": 61,
+    "team_board": 60,
     "clickup": 11,
     "clickup_left_out": 306
   },
@@ -10,14 +10,14 @@
     "from": "2026-12-07",
     "to": "2026-12-20",
     "done": 1,
-    "open": 18,
-    "waiting_for_matt": 1,
+    "open": 17,
+    "waiting_for_matt": 0,
     "paused": 26
   },
   "monthly": {
     "from": "2026-11-23",
     "to": "2026-12-20",
     "done": 27,
-    "new": 57
+    "new": 56
   }
 }
