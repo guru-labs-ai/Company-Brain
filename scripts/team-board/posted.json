@@ -1,19 +1,11 @@
 {
  "blocked_seen": [
-  "Rec0CK7310LHH",
   "Rec0CKD49A67L",
-  "Rec0CKD49SE5Q",
-  "Rec0CLGASK8BE",
-  "Rec0CMP0Z503F",
-  "Rec0CN32S66UF",
-  "Rec0CNC79CL3V",
-  "Rec0CNC79SNCT",
-  "Rec0CND5FV8FP",
-  "Rec0CNJ8KHK9Q"
+  "Rec0CKD49SE5Q"
  ],
  "friday": "2026-12-11",
  "monday": "2026-12-14",
- "morning": "2026-12-11",
+ "morning": "2026-12-15",
  "paused": [
   "Rec0CK730KE2F",
   "Rec0CK7310LHH",
