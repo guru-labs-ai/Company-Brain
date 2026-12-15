@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T10:01:06Z",
+ "updated": "2026-12-15T19:01:05Z",
  "today": "2026-12-15",
  "board_url": "https://standupeightx.slack.com/lists/T071T4U984F/F0CH74LRCTY",
  "tasks": [
@@ -1031,29 +1031,10 @@
    "approved": null
   },
   {
-   "id": "Rec0CKBASBB8W",
-   "task": "ROI view of our agentic work on Miro, with Mariam",
-   "product": "Operations",
-   "status": "doing",
-   "type": "content",
-   "urgent": false,
-   "owner": [
-    "matt"
-   ],
-   "created": "2026-11-19",
-   "due": "2026-12-04",
-   "done_on": null,
-   "week_of": "2026-12-14",
-   "when": "this_week",
-   "carried": 2,
-   "hours": 1.5,
-   "approved": null
-  },
-  {
    "id": "Rec0CNLAQAG5P",
    "task": "Subscriptions: fix the failing card with Izza (guru-labs.ai renews 10 Dec)",
    "product": "Operations",
-   "status": "doing",
+   "status": "done",
    "type": "admin",
    "urgent": false,
    "owner": [
@@ -1061,7 +1042,7 @@
    ],
    "created": "2026-12-01",
    "due": "2026-12-08",
-   "done_on": null,
+   "done_on": "2026-12-15",
    "week_of": "2026-12-14",
    "when": "this_week",
    "carried": 1,
@@ -1104,6 +1085,25 @@
    "when": "later",
    "carried": 0,
    "hours": 4,
+   "approved": null
+  },
+  {
+   "id": "Rec0CKBASBB8W",
+   "task": "ROI view of our agentic work on Miro, with Mariam",
+   "product": "Operations",
+   "status": "doing",
+   "type": "content",
+   "urgent": false,
+   "owner": [
+    "matt"
+   ],
+   "created": "2026-11-19",
+   "due": "2026-12-31",
+   "done_on": null,
+   "week_of": "2026-12-14",
+   "when": "this_week",
+   "carried": 2,
+   "hours": 1.5,
    "approved": null
   },
   {
