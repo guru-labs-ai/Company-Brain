@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-15T19:30:58Z",
- "today": "2026-12-15",
+ "updated": "2026-12-17T14:31:04Z",
+ "today": "2026-12-17",
  "board_url": "https://standupeightx.slack.com/lists/T071T4U984F/F0CH74LRCTY",
  "tasks": [
   {
@@ -1111,7 +1111,7 @@
    "task": "ROI view of our agentic work on Miro, with Mariam",
    "product": "Operations",
    "status": "doing",
-   "type": "content",
+   "type": "",
    "urgent": false,
    "owner": [
     "matt"
