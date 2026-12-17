@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-17T14:31:04Z",
+ "updated": "2026-12-17T16:15:51Z",
  "today": "2026-12-17",
  "board_url": "https://standupeightx.slack.com/lists/T071T4U984F/F0CH74LRCTY",
  "tasks": [
@@ -118,6 +118,44 @@
    "approved": null
   },
   {
+   "id": "Rec0CND5FDEMT",
+   "task": "Subscriptions spreadsheet: monthly update",
+   "product": "Operations",
+   "status": "done",
+   "type": "admin",
+   "urgent": false,
+   "owner": [
+    "Ambar W"
+   ],
+   "created": "2026-12-01",
+   "due": "2026-12-16",
+   "done_on": "2026-12-17",
+   "week_of": "2026-12-14",
+   "when": "later",
+   "carried": 0,
+   "hours": 3,
+   "approved": null
+  },
+  {
+   "id": "Rec0CNC79GZFD",
+   "task": "Subscriptions: follow up on Matt's personal tab and Guru gaps",
+   "product": "Operations",
+   "status": "done",
+   "type": "admin",
+   "urgent": false,
+   "owner": [
+    "Ambar W"
+   ],
+   "created": "2026-12-01",
+   "due": "2026-12-16",
+   "done_on": "2026-12-17",
+   "week_of": "2026-12-14",
+   "when": "this_week",
+   "carried": 1,
+   "hours": 3,
+   "approved": null
+  },
+  {
    "id": "Rec0CNC79CL3V",
    "task": "1Password: simplify Matt's view (his Loom)",
    "product": "Operations",
@@ -128,7 +166,7 @@
     "Ambar W"
    ],
    "created": "2026-12-01",
-   "due": "2026-12-16",
+   "due": "2026-12-18",
    "done_on": null,
    "week_of": "2026-12-14",
    "when": "this_week",
@@ -147,50 +185,12 @@
     "Ambar W"
    ],
    "created": "2026-12-01",
-   "due": "2026-12-16",
+   "due": "2026-12-18",
    "done_on": null,
    "week_of": "2026-12-14",
    "when": "this_week",
    "carried": 1,
    "hours": 1,
-   "approved": null
-  },
-  {
-   "id": "Rec0CND5FDEMT",
-   "task": "Subscriptions spreadsheet: monthly update",
-   "product": "Operations",
-   "status": "to_do",
-   "type": "admin",
-   "urgent": false,
-   "owner": [
-    "Ambar W"
-   ],
-   "created": "2026-12-01",
-   "due": "2026-12-16",
-   "done_on": null,
-   "week_of": null,
-   "when": "later",
-   "carried": 0,
-   "hours": 3,
-   "approved": null
-  },
-  {
-   "id": "Rec0CNC79GZFD",
-   "task": "Subscriptions: follow up on Matt's personal tab and Guru gaps",
-   "product": "Operations",
-   "status": "doing",
-   "type": "admin",
-   "urgent": false,
-   "owner": [
-    "Ambar W"
-   ],
-   "created": "2026-12-01",
-   "due": "2026-12-16",
-   "done_on": null,
-   "week_of": "2026-12-14",
-   "when": "this_week",
-   "carried": 1,
-   "hours": 3,
    "approved": null
   },
   {
@@ -267,6 +267,25 @@
    "when": "later",
    "carried": 0,
    "hours": 2,
+   "approved": null
+  },
+  {
+   "id": "Rec0CTLP6NRAN",
+   "task": "Subscriptions spreadsheet: monthly update",
+   "product": "Operations",
+   "status": "to_do",
+   "type": "admin",
+   "urgent": false,
+   "owner": [
+    "Ambar W"
+   ],
+   "created": "2026-12-17",
+   "due": "2027-01-16",
+   "done_on": null,
+   "week_of": null,
+   "when": "later",
+   "carried": 0,
+   "hours": null,
    "approved": null
   },
   {
