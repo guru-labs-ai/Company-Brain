@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-18T11:45:49Z",
+ "updated": "2026-12-18T14:16:08Z",
  "today": "2026-12-18",
  "board_url": "https://standupeightx.slack.com/lists/T071T4U984F/F0CH74LRCTY",
  "tasks": [
@@ -156,6 +156,25 @@
    "approved": null
   },
   {
+   "id": "Rec0CNN5AEP6G",
+   "task": "ClickUp → Google Drive backup",
+   "product": "Operations",
+   "status": "done",
+   "type": "admin",
+   "urgent": false,
+   "owner": [
+    "Ambar W"
+   ],
+   "created": "2026-12-01",
+   "due": "2026-12-18",
+   "done_on": "2026-12-18",
+   "week_of": "2026-12-14",
+   "when": "this_week",
+   "carried": 1,
+   "hours": 1,
+   "approved": null
+  },
+  {
    "id": "Rec0CNC79CL3V",
    "task": "1Password: simplify Matt's view (his Loom)",
    "product": "Operations",
@@ -166,30 +185,11 @@
     "Ambar W"
    ],
    "created": "2026-12-01",
-   "due": "2026-12-18",
+   "due": "2026-12-19",
    "done_on": null,
    "week_of": "2026-12-14",
    "when": "this_week",
    "carried": 2,
-   "hours": 1,
-   "approved": null
-  },
-  {
-   "id": "Rec0CNN5AEP6G",
-   "task": "ClickUp → Google Drive backup",
-   "product": "Operations",
-   "status": "doing",
-   "type": "admin",
-   "urgent": false,
-   "owner": [
-    "Ambar W"
-   ],
-   "created": "2026-12-01",
-   "due": "2026-12-18",
-   "done_on": null,
-   "week_of": "2026-12-14",
-   "when": "this_week",
-   "carried": 1,
    "hours": 1,
    "approved": null
   },
