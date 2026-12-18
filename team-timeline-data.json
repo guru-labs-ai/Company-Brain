@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-17T16:15:51Z",
- "today": "2026-12-17",
+ "updated": "2026-12-18T11:45:49Z",
+ "today": "2026-12-18",
  "board_url": "https://standupeightx.slack.com/lists/T071T4U984F/F0CH74LRCTY",
  "tasks": [
   {
@@ -482,7 +482,7 @@
    "id": "Rec0CSYR13Z09",
    "task": "DRM: catch up on the Audos homework (connector, Google and AI search, Model Resident, publication)",
    "product": "DRM",
-   "status": "doing",
+   "status": "done",
    "type": "build",
    "urgent": false,
    "owner": [
@@ -490,7 +490,7 @@
    ],
    "created": "2026-12-15",
    "due": "2026-12-18",
-   "done_on": null,
+   "done_on": "2026-12-18",
    "week_of": "2026-12-14",
    "when": "this_week",
    "carried": 0,
@@ -508,7 +508,7 @@
     "Mariam"
    ],
    "created": "2026-12-15",
-   "due": "2026-12-18",
+   "due": "2027-01-08",
    "done_on": null,
    "week_of": "2026-12-14",
    "when": "this_week",
