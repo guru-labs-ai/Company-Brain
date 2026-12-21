@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-21T05:01:13Z",
+ "updated": "2026-12-21T14:45:53Z",
  "today": "2026-12-21",
  "board_url": "https://standupeightx.slack.com/lists/T071T4U984F/F0CH74LRCTY",
  "tasks": [
@@ -178,7 +178,7 @@
    "id": "Rec0CNC79CL3V",
    "task": "1Password: simplify Matt's view (his Loom)",
    "product": "Operations",
-   "status": "to_do",
+   "status": "done",
    "type": "admin",
    "urgent": false,
    "owner": [
@@ -186,7 +186,7 @@
    ],
    "created": "2026-12-01",
    "due": "2026-12-19",
-   "done_on": null,
+   "done_on": "2026-12-21",
    "week_of": "2026-12-21",
    "when": "this_week",
    "carried": 3,
