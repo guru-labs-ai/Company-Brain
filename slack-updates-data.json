@@ -1627,19 +1627,53 @@
    "private": true,
    "channel": "ai-sponsor-marketing",
    "link": "https://standupeightx.slack.com/archives/C0BT8TH35GX/p1797434445876979"
+  },
+  {
+   "id": "1797911773.327879-074e0877",
+   "date": "2026-12-21",
+   "person": "Ambar W",
+   "product": "Operations",
+   "item": "Cleaned up the password manager following recorded instructions; awaiting review",
+   "status": "done",
+   "private": true,
+   "channel": "team-board",
+   "link": "https://standupeightx.slack.com/archives/C0CH3MMN469/p1797911773327879?thread_ts=1797861687.646459&cid=C0CH3MMN469"
+  },
+  {
+   "id": "1797911773.327879-2f1961e8",
+   "date": "2026-12-21",
+   "person": "Ambar W",
+   "product": "Operations",
+   "item": "Set up backup of ClickUp content to Google Drive; awaiting review",
+   "status": "done",
+   "private": false,
+   "channel": "team-board",
+   "link": "https://standupeightx.slack.com/archives/C0CH3MMN469/p1797911773327879?thread_ts=1797861687.646459&cid=C0CH3MMN469"
+  },
+  {
+   "id": "1797911773.327879-3ae8ad14",
+   "date": "2026-12-21",
+   "person": "matt",
+   "product": "Operations",
+   "item": "Delete two remaining password manager vaults that the assistant cannot access",
+   "status": "planned",
+   "private": true,
+   "channel": "team-board",
+   "link": "https://standupeightx.slack.com/archives/C0CH3MMN469/p1797911773327879?thread_ts=1797861687.646459&cid=C0CH3MMN469"
+  },
+  {
+   "id": "1797911773.327879-57024f5a",
+   "date": "2026-12-21",
+   "person": "Ambar W",
+   "product": "Operations",
+   "item": "Followed up on subscriptions and updated the monthly tracking spreadsheet",
+   "status": "done",
+   "private": true,
+   "channel": "team-board",
+   "link": "https://standupeightx.slack.com/archives/C0CH3MMN469/p1797911773327879?thread_ts=1797861687.646459&cid=C0CH3MMN469"
   }
  ],
  "runs": [
-  {
-   "at": "2026-12-15T16:42:04Z",
-   "messages": 1,
-   "usage": {
-    "model": "claude-opus-5-5",
-    "input_tokens": 1042,
-    "output_tokens": 49,
-    "est_usd": 0.0051
-   }
-  },
   {
    "at": "2026-12-15T23:15:51Z",
    "messages": 4,
@@ -1794,10 +1828,20 @@
    "at": "2026-12-22T03:50:16Z",
    "messages": 0,
    "usage": null
+  },
+  {
+   "at": "2026-12-22T11:16:24Z",
+   "messages": 1,
+   "usage": {
+    "model": "claude-opus-5-5",
+    "input_tokens": 1174,
+    "output_tokens": 540,
+    "est_usd": 0.0155
+   }
   }
  ],
- "read_until": 1797911413.1027813,
- "updated": "2026-12-22T03:50:16Z",
+ "read_until": 1797938172.848709,
+ "updated": "2026-12-22T11:16:24Z",
  "channels": {
   "read": [
    "conscious-labs",
