@@ -273,6 +273,41 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--ink);min-he
 .rv-warn{font-size:11px;line-height:1.45;color:var(--gold);background:var(--gold-bg);border-radius:9px;padding:8px 10px;margin-top:10px}
 .rv-note{font-size:10.5px;color:var(--muted);line-height:1.45;margin-top:8px}
 .rv-tbl td.rv-span{text-align:center}
+.pagekey{font-size:12px;color:var(--muted);line-height:1.55;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:-6px 0 14px}
+.pagekey b{color:var(--ink)}
+.est-pill{display:inline-block;font-size:10px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--gold);background:var(--gold-bg);border-radius:999px;padding:3px 9px;margin-bottom:8px}
+.pagekey .est-pill{margin:0 1px;padding:1px 7px;vertical-align:1px}
+.card.whatif{border:1.5px dashed var(--gold);background:transparent}
+.time-total{font-size:13px;color:var(--muted);margin-bottom:10px}
+.time-total b{color:var(--ink);font-size:15px}
+.card .chips{margin-bottom:12px}
+.card .chip{background:var(--bg);border-color:transparent}
+/* Sticky: the North Star stays in view once the big blue card scrolls away. */
+.stickybar{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;justify-content:center;pointer-events:none;
+  transform:translateY(calc(-100% - 40px));transition:transform .35s cubic-bezier(.2,.7,.2,1)}
+.stickybar.show{transform:none}
+.stickybar .in{pointer-events:auto;margin-top:8px;display:flex;flex-wrap:wrap;justify-content:center;gap:4px 12px;align-items:baseline;
+  background:linear-gradient(160deg,var(--blue),var(--blue-dark));color:#fff;border-radius:999px;padding:8px 16px;
+  font-size:12px;font-weight:600;box-shadow:0 6px 22px rgba(0,0,0,.22);max-width:calc(100% - 24px)}
+.stickybar b{font-size:15px;font-weight:800}
+.stickybar .sep{opacity:.5}
+/* Moving: each section slides in the first time it scrolls into view, and its
+   bars grow from zero. Nothing moves for anyone who asked for less motion. */
+.reveal{opacity:0;transform:translateY(16px);transition:opacity .55s ease,transform .55s cubic-bezier(.2,.7,.2,1)}
+.reveal.seen{opacity:1;transform:none}
+.reveal .rv-bar,.reveal .msgfill,.reveal .stp-bar{transform:scaleY(0);transform-origin:bottom}
+.reveal.seen .rv-bar,.reveal.seen .msgfill,.reveal.seen .stp-bar{transform:none;transition:transform .7s cubic-bezier(.2,.7,.2,1)}
+.reveal .rv-mix,.reveal .fn-bar,.reveal .wk-now-bar,.reveal .wk-prev{clip-path:inset(0 100% 0 0)}
+.reveal.seen .rv-mix,.reveal.seen .fn-bar,.reveal.seen .wk-now-bar,.reveal.seen .wk-prev{clip-path:inset(0 0 0 0);transition:clip-path .9s cubic-bezier(.2,.7,.2,1) .15s}
+.hero .big{animation:nsGlow 4.5s ease-in-out infinite}
+@keyframes nsGlow{0%,100%{text-shadow:0 0 0 rgba(255,255,255,0)}50%{text-shadow:0 0 26px rgba(255,255,255,.35)}}
+@media (prefers-reduced-motion:reduce){
+  .stickybar{transition:none}
+  .reveal,.reveal.seen{opacity:1;transform:none;transition:none}
+  .reveal .rv-bar,.reveal .msgfill,.reveal .stp-bar{transform:none}
+  .reveal .rv-mix,.reveal .fn-bar,.reveal .wk-now-bar,.reveal .wk-prev{clip-path:none}
+  .hero .big{animation:none}
+}
 .rv-tbl td .fig{font-weight:600}
 .rv-bars{display:flex;align-items:flex-end;gap:5px;height:110px;margin:12px 0 2px}
 .rv-col{flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%;position:relative}
@@ -381,6 +416,10 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--ink);min-he
   <div id="loading" class="state">Connecting to live data…<br>
     <span style="font-size:11.5px">(up to ~1 min if the server is waking up)</span></div>
 
+  <div class="stickybar" id="stickybar" aria-hidden="true"><div class="in">
+    <span><b class="fig" id="sb-days">0</b> days showed up</span><span class="sep">·</span>
+    <span><b class="fig" id="sb-week">0</b> people this week</span><span class="sep">·</span>
+    <span><b class="fig" id="sb-pay">0</b> paying</span></div></div>
   <div id="dash" style="display:none">
     <div class="hero">
       <div class="eyebrow">🌱 AI Sponsor · North Star</div>
@@ -391,31 +430,40 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--ink);min-he
     </div>
     <div class="stamp" id="stamp"></div>
 
-    <div class="chips" id="chips"></div>
-
-    <div class="card" id="card-rev">
-      <h2>Revenue &amp; forecast</h2>
-      <div class="sub">Who is free, on trial and paying, what that brings in, and where it is heading</div>
-      <div id="rev-body"></div>
-    </div>
-
-    <div class="card">
-      <h2>The mountain grows</h2>
-      <div class="sub">Total recovery days across everyone · last 14 days</div>
-      <div class="chart" id="chart"><div class="tooltip" id="tip"></div></div>
-    </div>
+    <!-- Mariam, 23 Dec 2026: "so the site doesn't show real metrics?" It does,
+         but real numbers and what-if estimates sat side by side. Now everything
+         real comes first and the estimates are one marked card at the end. -->
+    <div class="pagekey"><b>Real numbers first.</b> Everything on this page is counted live from our database and Stripe, except the <span class="est-pill">What if</span> card at the end, which is estimates.</div>
 
     <div class="tiles">
-      <div class="tile"><div class="label">People on the road</div><div class="value" id="t-users">—</div></div>
-      <div class="tile"><div class="label">Avg days each</div><div class="value" id="t-avg">—</div></div>
-      <div class="tile"><div class="label">Cancellations</div><div class="value" id="t-cancel">—</div></div>
-      <div class="tile"><div class="label">Chatted (7 days)</div><div class="value" id="t-7d">—</div></div>
+      <div class="tile"><div class="label">People signed up</div><div class="value" id="t-users">—</div></div>
+      <div class="tile"><div class="label">Avg days since joining</div><div class="value" id="t-avg">—</div></div>
+      <div class="tile"><div class="label">Cancelled, trial or plan</div><div class="value" id="t-cancel">—</div></div>
+      <div class="tile"><div class="label">Wrote in the last 7 days</div><div class="value" id="t-7d">—</div></div>
     </div>
 
     <div class="card" id="card-wow">
       <h2>This week vs last week</h2>
       <div class="sub">Rolling 7 days against the 7 before · the raw numbers sit beside every percentage on purpose</div>
       <div id="wow-body"></div>
+    </div>
+
+    <div class="card" id="card-rev">
+      <h2>Free, trial and paying now</h2>
+      <div class="sub">Real, from our database and Stripe: who is free, on trial and paying, and what we bill today</div>
+      <div id="rev-body"></div>
+    </div>
+
+    <div class="card" id="card-money">
+      <h2>Money</h2>
+      <div class="sub" id="money-sub"></div>
+      <div class="mn-grid" id="money-body"></div>
+    </div>
+
+    <div class="card" id="card-funnel">
+      <h2>Paid trial</h2>
+      <div class="sub">Where everyone who handed over a card has got to</div>
+      <div id="funnel-body"></div>
     </div>
 
     <!-- Usage by group (Matt + Mariam, 21 Nov): how the AA WhatsApp group,
@@ -427,10 +475,16 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--ink);min-he
       <div id="groups-body"></div>
     </div>
 
-    <div class="card" id="card-money">
-      <h2>Money</h2>
-      <div class="sub" id="money-sub"></div>
-      <div class="mn-grid" id="money-body"></div>
+    <div class="card" id="card-activity">
+      <h2>Messages per day</h2>
+      <div class="sub">How much people actually lean on their sponsor · last 14 days</div>
+      <div class="chart chart-auto" id="msgchart"><div class="tooltip" id="msgtip"></div></div>
+    </div>
+
+    <div class="card" id="card-steps" style="display:none">
+      <h2>Working the steps</h2>
+      <div class="sub" id="steps-sub">People whose sponsor has saved which step they are on</div>
+      <div id="steps-body"></div>
     </div>
 
     <!-- What Claude costs, members apart from us (Matt, 20 Nov: "is that cost
@@ -440,24 +494,6 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--ink);min-he
       <h2>What the AI costs</h2>
       <div class="sub" id="aicost-sub"></div>
       <div class="mn-grid" id="aicost-body"></div>
-    </div>
-
-    <div class="card" id="card-funnel">
-      <h2>Paid trial</h2>
-      <div class="sub">Where everyone who handed over a card has got to</div>
-      <div id="funnel-body"></div>
-    </div>
-
-    <div class="card" id="card-steps" style="display:none">
-      <h2>Working the steps</h2>
-      <div class="sub" id="steps-sub">People whose sponsor has saved which step they are on</div>
-      <div id="steps-body"></div>
-    </div>
-
-    <div class="card" id="card-activity">
-      <h2>Messages per day</h2>
-      <div class="sub">How much people actually lean on their sponsor · last 14 days</div>
-      <div class="chart chart-auto" id="msgchart"><div class="tooltip" id="msgtip"></div></div>
     </div>
 
     <div class="card" id="card-who">
@@ -472,8 +508,25 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--ink);min-he
       <div id="google-body"></div>
     </div>
 
+    <div class="card" id="card-time">
+      <h2>How long people have been signed up</h2>
+      <div class="sub">Real, but this is time since joining, not use: it goes up by itself every day, even if nobody writes.</div>
+      <div class="time-total" id="time-total"></div>
+      <div class="chips" id="chips"></div>
+      <div class="rv-cap">Days since joining, added up across everyone · last 14 days</div>
+      <div class="chart" id="chart"><div class="tooltip" id="tip"></div></div>
+    </div>
+
+    <div class="card whatif" id="card-whatif">
+      <div class="est-pill">What if · estimates</div>
+      <h2>What it could bring in</h2>
+      <div class="sub">Not real money and not real people. Each part says what it assumes.</div>
+      <div id="whatif-body"></div>
+    </div>
+
     <ul class="notes" id="notes"></ul>
-  </div>
+  
+</div>
 
   <div id="error" class="state" style="display:none"></div>
   </div>
@@ -555,7 +608,11 @@ function render(d) {
 
   document.getElementById('ns-growth').textContent = notStarted
     ? 'waiting on the first conversation'
-    : ns.cumulativeRecoveryDays.toLocaleString() + ' days since people joined, which rises on its own';
+    : 'Live · counts only days someone actually wrote';
+  /* The joined counter moved down to "How long people have been signed up"
+     (23 Dec 2026): it rises by itself, so it is context, not the headline. */
+  const tt = document.getElementById('time-total');
+  if (tt) tt.innerHTML = '<b class="fig">' + ns.cumulativeRecoveryDays.toLocaleString() + '</b> days since people joined, added up across all ' + ns.activeUsers.toLocaleString() + ' people';
 
   document.getElementById('stamp').textContent =
     'Live · updated ' + new Date(d.generatedAt).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
@@ -581,6 +638,77 @@ function render(d) {
   drawSteps(d.steps);
   drawGoogle(d.google);
   drawForecast(d);
+  addMotion(d);
+}
+
+/* ── Sticky bar and motion (Mariam, 23 Dec 2026: "maybe make it more sticky
+   and things moving") ─────────────────────────────────────────────────────
+   The same numbers the page already shows, nothing new: the North Star, the
+   people who wrote this week, and paying people (Stripe minus trials, as in
+   "Free, trial and paying now"). Motion is only the way in; every number
+   lands on its real value, and nothing moves under prefers-reduced-motion. */
+function addMotion(d) {
+  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const week = d.thisWeek || {};
+  const trial = (d.paidFunnel && d.paidFunnel.stillInTrial) || 0;
+  const paying = Math.max(((d.billing && d.billing.activeSubscriptions) || 0) - trial, 0);
+  const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = Number(v || 0).toLocaleString(); };
+  set('sb-days', (d.usage && d.usage.totalActiveDays) || 0);
+  set('sb-week', week.peopleWhoShowedUp || 0);
+  set('sb-pay', paying);
+
+  const bar = document.getElementById('stickybar');
+  const hero = document.querySelector('.hero');
+  if (!('IntersectionObserver' in window)) return;
+  if (bar && hero) {
+    new IntersectionObserver(([e]) => {
+      const off = !e.isIntersecting && e.boundingClientRect.top < 0;
+      bar.classList.toggle('show', off);
+      bar.setAttribute('aria-hidden', off ? 'false' : 'true');
+    }, { threshold: 0 }).observe(hero);
+  }
+  if (reduce) return;
+
+  // Tiles count up from zero when they come into view, decimals kept.
+  const countTo = (el) => {
+    const raw = el.textContent.trim();
+    const target = parseFloat(raw.replace(/,/g, ''));
+    if (!isFinite(target) || !/^[\d.,]+$/.test(raw)) return;
+    const dec = (raw.split('.')[1] || '').length, t0 = performance.now(), dur = 1100;
+    (function tick(t) {
+      const p = Math.min(1, (t - t0) / dur), v = target * (1 - Math.pow(1 - p, 3));
+      el.textContent = v.toLocaleString(undefined, { minimumFractionDigits: dec, maximumFractionDigits: dec });
+      if (p < 1) requestAnimationFrame(tick); else el.textContent = raw;
+    })(t0);
+  };
+
+  const show = (el) => {
+    if (el.classList.contains('seen')) return;
+    el.classList.add('seen');
+    el.querySelectorAll('.tile .value, .chip .n').forEach(countTo);
+    io.unobserve(el);
+  };
+  const io = new IntersectionObserver((entries) => entries.forEach((e) => { if (e.isIntersecting) show(e.target); }), { threshold: 0.12 });
+  /* A jump (End key, a fast fling, a link) can pass a section without it ever
+     being in view, and it would then stay invisible above. Tested 23 Dec: a
+     jump to the end left 10 of 14 hidden. So anything at or above the bottom
+     of the screen is shown on every scroll. */
+  let queued = false;
+  const sweep = () => {
+    queued = false;
+    document.querySelectorAll('#dash .reveal:not(.seen)').forEach((el) => {
+      if (el.getBoundingClientRect().top < window.innerHeight * 0.95) show(el);
+    });
+  };
+  window.addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(sweep); } }, { passive: true });
+  document.querySelectorAll('#dash > .pagekey, #dash > .tiles, #dash > .card').forEach((el) => {
+    if (el.style.display === 'none') return;
+    el.classList.add('reveal');
+    // bars rise one after another, left to right
+    el.querySelectorAll('.rv-bar, .msgfill, .stp-bar').forEach((b, i) => { b.style.transitionDelay = (0.1 + i * 0.04).toFixed(2) + 's'; });
+    io.observe(el);
+  });
+  requestAnimationFrame(sweep);
 }
 
 /* ── Revenue & forecast ──────────────────────────────────────────────────────
@@ -603,8 +731,9 @@ function render(d) {
    ARR is MRR x 12 everywhere and is labelled a run rate, not money collected. */
 function drawForecast(d) {
   const card = document.getElementById('card-rev');
+  const whatifCard = document.getElementById('card-whatif');
   const r = d.revenue, f = d.paidFunnel, sg = d.signups;
-  if (!r || !f || !sg) { card.style.display = 'none'; return; }
+  if (!r || !f || !sg) { card.style.display = 'none'; whatifCard.style.display = 'none'; return; }
 
   const total = sg.total || 0;
   const trial = f.stillInTrial || 0;
@@ -680,9 +809,15 @@ function drawForecast(d) {
     </div>
 
     <table class="rv-tbl">
+      <tr><th></th><th>A month</th><th>A year</th></tr>
+      <tr><td>Billing now<span class="rv-s">today's plans, from Stripe</span></td>
+        <td><span class="fig">${usd2(r.mrr || 0)}</span></td>
+        <td><span class="fig">${usd2((r.mrr || 0) * 12)}</span><span class="rv-s">if everyone keeps paying</span></td></tr>
+    </table>`;
+
+  document.getElementById('whatif-body').innerHTML = `
+    <table class="rv-tbl">
       <tr><th>A month · a year</th><th>At $5</th><th>At $15</th></tr>
-      <tr><td>Actual<span class="rv-s">billing now, today's plans</span></td>
-        <td colspan="2" class="rv-span">${pair(r.mrr || 0, usd2)}</td></tr>
       <tr><td>Trial pipeline<span class="rv-s">${trial} in trial, if all pay</span></td>${both(trial)}</tr>
       <tr><td>Potential<span class="rv-s">all ${total} people paying</span></td>${both(total)}</tr>
     </table>
@@ -697,9 +832,9 @@ function drawForecast(d) {
       <b>Conversion:</b> ${pct(trialShare)} of everyone so far started a paid trial and ${pct(keepRate)} of the ${f.resolved || 0} finished trials kept paying, so about ${(payShare * 100).toFixed(1)}% of new people end up paying.<br>
       <b>Retention:</b> ${(f.cancelled || 0) <= 3
         ? `no real paying customer has cancelled yet. Of the ${f.cancelled || 0} cancellations, the rest came inside the free trial and one was a refund after a billing mistake (5 Oct), and all are already in the conversion rate. With ${paying} paying there is no monthly churn to measure, so none is taken off.`
-        : `more people have cancelled since 13 Oct than this note covers. Churn after paying is not taken off yet, so read the forecast as a ceiling.`}<br>
+        : `${f.cancelled} people have cancelled so far. Cancellations after paying are not taken off, so read the forecast as the most it could be.`}<br>
       Same conversion is assumed at $15, which is unlikely; a higher price usually converts fewer. ARR is MRR &times; 12: a run rate if everyone keeps paying, not money collected.</div>
-    <div class="rv-warn">Based on the old mix, where most people joined free on a beta code. With the 60-day trial and a card required, every new person starts a trial, so these numbers should rise once that is live. Rough until at least 10 trials have finished (${f.resolved || 0} so far).</div>`;
+    <div class="rv-warn">Rough: built on only ${f.resolved || 0} finished trials, and most people so far joined free on a beta or group code.</div>`;
 }
 
 const esc = (s) => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -723,7 +858,7 @@ function drawWow(w) {
     ['Days showed up', 'the north-star input', w.daysShowedUp],
     ['Messages', 'total sent and received', w.messages],
     ['Cards captured', 'started a paid trial', w.cardsCaptured],
-    ['Paid people', 'holding a subscription', w.paidPeople],
+    ['Paying or in trial', 'holding a subscription', w.paidPeople],
   ].filter(r => r[2]);
 
   document.getElementById('wow-body').innerHTML = rows.map(([lab, sub, m]) => {
@@ -916,7 +1051,7 @@ function drawMoney(r, f) {
       : null;
 
     document.getElementById('money-sub').textContent = r.collectedAllTime > 0
-      ? 'Collected is money that has actually arrived. The other two are what is committed.'
+      ? 'Collected is money that has actually arrived. Billing now is what today\'s plans bill each month. The last one is a what if: every trial paying.'
       : 'Both plans open with a 30-day free trial, so nothing can be charged before day 31.';
 
     // A zero that is simply true is dimmed rather than shouted, so the eye goes
@@ -953,7 +1088,7 @@ function drawMoney(r, f) {
       <div class="mn"><div class="mn-k">Billing now</div>
         <div class="mn-v fig${z(r.mrr)}">${usd(r.mrr)}</div>
         <div class="mn-n">a month · trials excluded, they are not revenue yet</div></div>
-      <div class="mn"><div class="mn-k">Committed</div>
+      <div class="mn"><div class="mn-k">If every trial pays</div>
         <div class="mn-v fig${z(r.mrrIfAllTrialsConvert)}">${usd(r.mrrIfAllTrialsConvert)}</div>
         <div class="mn-n">a month if every trial converts${committedWorking(r)}</div></div>`;
   }
@@ -1191,7 +1326,7 @@ function drawChips(byDay) {
   }).join('');
 }
 
-// Cumulative recovery days over the last 14 days, reconstructed from sign-up dates.
+// Days since joining, added up, over the last 14 days, from sign-up dates. Time, not use.
 function drawChart(byDay, activeUsers) {
   const days = [];
   for (let i = 13; i >= 0; i--) {
@@ -1217,7 +1352,7 @@ function drawChart(byDay, activeUsers) {
   });
   area = path + ' L' + x(days.length - 1) + ' ' + (padT + ih) + ' L' + x(0) + ' ' + (padT + ih) + ' Z';
 
-  let svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" aria-label="Cumulative recovery days, last 14 days">';
+  let svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" aria-label="Days since joining, added up, last 14 days">';
   [0.5, 1].forEach(f => {
     const gy = padT + ih - ih * f;
     svg += '<line class="gridline" x1="' + padL + '" y1="' + gy + '" x2="' + W + '" y2="' + gy + '"/>' +
@@ -1242,7 +1377,7 @@ function drawChart(byDay, activeUsers) {
     node.addEventListener('mousemove', (ev) => {
       const dY = days[+node.dataset.i];
       tip.style.display = 'block';
-      tip.textContent = dY.label + ' — ' + dY.v.toLocaleString() + ' days';
+      tip.textContent = dY.label + ' — ' + dY.v.toLocaleString() + ' days since joining';
       const r = el.getBoundingClientRect();
       tip.style.left = Math.min(ev.clientX - r.left + 10, r.width - 130) + 'px';
       tip.style.top = (ev.clientY - r.top - 30) + 'px';
