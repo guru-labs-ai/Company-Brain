@@ -282,6 +282,65 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--ink);min-he
 .time-total b{color:var(--ink);font-size:15px}
 .card .chips{margin-bottom:12px}
 .card .chip{background:var(--bg);border-color:transparent}
+/* At a glance: eight numbers, two across on a phone, four across beside the
+   North Star on a computer. The arrow and the words carry the direction, so
+   it never rests on green and red alone. */
+.top{margin-bottom:12px}
+.top .stamp{margin:8px 0 12px}
+.glance{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.gl{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 12px 10px;min-width:0;
+  box-shadow:0 1px 2px rgba(15,23,42,.04)}
+.gl-k{font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.05em;
+  display:flex;align-items:center;gap:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gl-k i{font-style:normal;font-size:13px}
+.gl-v{font-size:24px;font-weight:800;letter-spacing:-0.02em;margin-top:4px;font-variant-numeric:tabular-nums;line-height:1.1}
+.gl-n{font-size:10.5px;color:var(--muted);margin-top:3px;line-height:1.3}
+.gl-n .up,.gl-n .down{font-weight:700}
+/* Cards: soft lift, and on a computer two columns that each flow on their
+   own, so a short card never leaves a hole beside a tall one. */
+.card{box-shadow:0 1px 2px rgba(15,23,42,.04),0 6px 18px rgba(15,23,42,.04)}
+.col-h{font-size:11px;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted);margin:18px 2px 8px}
+/* Folded on a phone: title and one line, tap to open. */
+.card.fold h2{display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;user-select:none}
+.card.fold h2::after{content:'';flex:none;width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);
+  transform:rotate(45deg) translateY(-3px);transition:transform .25s ease;display:none}
+.card.folded h2::after,.card.fold.opened h2::after{display:block}
+.card.fold.opened h2::after{transform:rotate(225deg) translate(-2px,-2px)}
+.card.folded > :not(h2):not(.sub):not(.est-pill){display:none !important}
+.card.folded{padding-bottom:14px}
+.card.folded .sub{margin-bottom:0}
+/* Phone: the seven shortcut cards become one row you swipe, so the North
+   Star is the first thing on screen instead of the eighth. */
+@media(max-width:939px){
+  .shortcuts{flex-direction:row;overflow-x:auto;scroll-snap-type:x proximity;gap:7px;margin:0 -16px 14px;padding:0 16px 2px;
+    scrollbar-width:none}
+  .shortcuts::-webkit-scrollbar{display:none}
+  .shortcuts .sc{flex:0 0 auto;padding:7px 12px 7px 8px;gap:8px;border-radius:999px;scroll-snap-align:start;min-height:0}
+  .shortcuts .sc-i{width:24px;height:24px;font-size:14px;border-radius:8px}
+  .shortcuts .sc-t i,.shortcuts .sc-a{display:none}
+  .shortcuts .sc-t b{font-size:12.5px;white-space:nowrap}
+  .hero{padding:24px 20px 20px}
+  .hero .big{font-size:64px}
+}
+/* Computer: wider page, the North Star beside the eight numbers, then the
+   cards in two columns. */
+@media(min-width:940px){
+  .page > .wrap{flex:0 1 640px;max-width:640px}
+}
+@media(min-width:1200px){
+  .page > .wrap{flex:0 1 1120px;max-width:1120px}
+  .top{display:grid;grid-template-columns:minmax(0,0.9fr) minmax(0,1.1fr);gap:14px;align-items:stretch}
+  .top-hero{display:flex;flex-direction:column}
+  .top-hero .hero{flex:1;display:flex;flex-direction:column;justify-content:center}
+  .glance{grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:1fr;align-content:stretch;margin-bottom:34px}
+  .gl{display:flex;flex-direction:column;justify-content:center}
+  .cards{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+  .gl-k{white-space:normal;align-items:flex-start;line-height:1.25}
+  /* Who's here runs the full width under both columns, its lists side by side. */
+  #card-who{margin-top:4px}
+  #who-body{columns:3;column-gap:30px}
+  .bd-sec{break-inside:avoid}
+}
 /* Sticky: the North Star stays in view once the big blue card scrolls away. */
 .stickybar{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;justify-content:center;pointer-events:none;
   transform:translateY(calc(-100% - 40px));transition:transform .35s cubic-bezier(.2,.7,.2,1)}
@@ -421,6 +480,14 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--ink);min-he
     <span><b class="fig" id="sb-week">0</b> people this week</span><span class="sep">·</span>
     <span><b class="fig" id="sb-pay">0</b> paying</span></div></div>
   <div id="dash" style="display:none">
+    <!-- Mariam, 23 Dec 2026: "dont need to scroll so much ... not easy to check
+         easily and get a feeling of whats going on ... some things side by
+         side and also more visually pleasing". The answer to "how are we
+         doing" now fits one screen: the North Star and eight numbers at a
+         glance, side by side on a computer. Details follow; on a phone the
+         detail sections fold away until tapped. -->
+    <div class="top">
+      <div class="top-hero">
     <div class="hero">
       <div class="eyebrow">🌱 AI Sponsor · North Star</div>
       <div class="big" id="ns-value">0</div>
@@ -429,24 +496,48 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--ink);min-he
       <div class="growth"><span class="pulse"></span><span id="ns-growth"></span></div>
     </div>
     <div class="stamp" id="stamp"></div>
+      </div>
+      <div class="glance" id="glance"></div>
+    </div>
 
     <!-- Mariam, 23 Dec 2026: "so the site doesn't show real metrics?" It does,
          but real numbers and what-if estimates sat side by side. Now everything
          real comes first and the estimates are one marked card at the end. -->
     <div class="pagekey"><b>Real numbers first.</b> Everything on this page is counted live from our database and Stripe, except the <span class="est-pill">What if</span> card at the end, which is estimates.</div>
 
-    <div class="tiles">
-      <div class="tile"><div class="label">People signed up</div><div class="value" id="t-users">—</div></div>
-      <div class="tile"><div class="label">Avg days since joining</div><div class="value" id="t-avg">—</div></div>
-      <div class="tile"><div class="label">Cancelled, trial or plan</div><div class="value" id="t-cancel">—</div></div>
-      <div class="tile"><div class="label">Wrote in the last 7 days</div><div class="value" id="t-7d">—</div></div>
-    </div>
+    <div class="cards">
+    <div class="col">
+    <div class="col-h">How people use it</div>
 
     <div class="card" id="card-wow">
       <h2>This week vs last week</h2>
       <div class="sub">Rolling 7 days against the 7 before · the raw numbers sit beside every percentage on purpose</div>
       <div id="wow-body"></div>
     </div>
+
+    <!-- Usage by group (Matt + Mariam, 21 Nov): how the AA WhatsApp group,
+         the beta testers and paying people each use the sponsor. Hidden until
+         the backend sends usageByGroup. -->
+    <div class="card" id="card-groups" style="display:none">
+      <h2>How each group uses it</h2>
+      <div class="sub">Each person counted once, in one group. Came back means they wrote on more than one day. This week is the last 7 days. Counts only, never names or words.</div>
+      <div id="groups-body"></div>
+    </div>
+
+    <div class="card" id="card-activity">
+      <h2>Messages per day</h2>
+      <div class="sub">How much people actually lean on their sponsor · last 14 days</div>
+      <div class="chart chart-auto" id="msgchart"><div class="tooltip" id="msgtip"></div></div>
+    </div>
+
+    <div class="card fold" id="card-steps" style="display:none">
+      <h2>Working the steps</h2>
+      <div class="sub" id="steps-sub">People whose sponsor has saved which step they are on</div>
+      <div id="steps-body"></div>
+    </div>
+    </div>
+    <div class="col">
+    <div class="col-h">Money and growth</div>
 
     <div class="card" id="card-rev">
       <h2>Free, trial and paying now</h2>
@@ -466,49 +557,22 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--ink);min-he
       <div id="funnel-body"></div>
     </div>
 
-    <!-- Usage by group (Matt + Mariam, 21 Nov): how the AA WhatsApp group,
-         the beta testers and paying people each use the sponsor. Hidden until
-         the backend sends usageByGroup. -->
-    <div class="card" id="card-groups" style="display:none">
-      <h2>How each group uses it</h2>
-      <div class="sub">Each person counted once, in one group. Came back means they wrote on more than one day. This week is the last 7 days. Counts only, never names or words.</div>
-      <div id="groups-body"></div>
-    </div>
-
-    <div class="card" id="card-activity">
-      <h2>Messages per day</h2>
-      <div class="sub">How much people actually lean on their sponsor · last 14 days</div>
-      <div class="chart chart-auto" id="msgchart"><div class="tooltip" id="msgtip"></div></div>
-    </div>
-
-    <div class="card" id="card-steps" style="display:none">
-      <h2>Working the steps</h2>
-      <div class="sub" id="steps-sub">People whose sponsor has saved which step they are on</div>
-      <div id="steps-body"></div>
-    </div>
-
     <!-- What Claude costs, members apart from us (Matt, 20 Nov: "is that cost
          usage from users or is that cost us from building? ... both of those
          need to be segregated"). Hidden until the backend sends aiCost. -->
-    <div class="card" id="card-aicost" style="display:none">
+    <div class="card fold" id="card-aicost" style="display:none">
       <h2>What the AI costs</h2>
       <div class="sub" id="aicost-sub"></div>
       <div class="mn-grid" id="aicost-body"></div>
     </div>
 
-    <div class="card" id="card-who">
-      <h2>Who's here</h2>
-      <div class="sub">Every person who has signed up · aggregate only, never names or conversations</div>
-      <div id="who-body"></div>
-    </div>
-
-    <div class="card" id="card-google" style="display:none">
+    <div class="card fold" id="card-google" style="display:none">
       <h2>From Google search</h2>
       <div class="sub" id="google-sub">Searches that brought people to the site</div>
       <div id="google-body"></div>
     </div>
 
-    <div class="card" id="card-time">
+    <div class="card fold" id="card-time">
       <h2>How long people have been signed up</h2>
       <div class="sub">Real, but this is time since joining, not use: it goes up by itself every day, even if nobody writes.</div>
       <div class="time-total" id="time-total"></div>
@@ -516,8 +580,16 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--ink);min-he
       <div class="rv-cap">Days since joining, added up across everyone · last 14 days</div>
       <div class="chart" id="chart"><div class="tooltip" id="tip"></div></div>
     </div>
+    </div>
+    </div>
 
-    <div class="card whatif" id="card-whatif">
+    <div class="card fold" id="card-who">
+      <h2>Who's here</h2>
+      <div class="sub">Every person who has signed up · aggregate only, never names or conversations</div>
+      <div id="who-body"></div>
+    </div>
+
+    <div class="card whatif fold" id="card-whatif">
       <div class="est-pill">What if · estimates</div>
       <h2>What it could bring in</h2>
       <div class="sub">Not real money and not real people. Each part says what it assumes.</div>
@@ -525,7 +597,6 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--ink);min-he
     </div>
 
     <ul class="notes" id="notes"></ul>
-  
 </div>
 
   <div id="error" class="state" style="display:none"></div>
@@ -612,16 +683,12 @@ function render(d) {
   /* The joined counter moved down to "How long people have been signed up"
      (23 Dec 2026): it rises by itself, so it is context, not the headline. */
   const tt = document.getElementById('time-total');
-  if (tt) tt.innerHTML = '<b class="fig">' + ns.cumulativeRecoveryDays.toLocaleString() + '</b> days since people joined, added up across all ' + ns.activeUsers.toLocaleString() + ' people';
+  if (tt) tt.innerHTML = '<b class="fig">' + ns.cumulativeRecoveryDays.toLocaleString() + '</b> days since people joined, added up across all ' + ns.activeUsers.toLocaleString() + ' people (' + ns.avgDaysPerUser + ' days each on average)';
 
   document.getElementById('stamp').textContent =
     'Live · updated ' + new Date(d.generatedAt).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
 
-  document.getElementById('t-users').textContent = ns.activeUsers.toLocaleString();
-  document.getElementById('t-avg').textContent = ns.avgDaysPerUser;
-  document.getElementById('t-cancel').textContent =
-    ns.cancellations === 0 ? 'none 💙' : ns.cancellations;
-  document.getElementById('t-7d').textContent = d.usage ? d.usage.activeLast7d : '—';
+  drawGlance(d);
 
   drawChips(d.signups.byDay);
   drawChart(d.signups.byDay, ns.activeUsers);
@@ -638,7 +705,67 @@ function render(d) {
   drawSteps(d.steps);
   drawGoogle(d.google);
   drawForecast(d);
+  setupFolds();
   addMotion(d);
+}
+
+/* ── At a glance ───────────────────────────────────────────────────────────
+   Eight real numbers, each with its week-on-week change where one exists
+   (the same rolling 7 days as "This week vs last week"). Nothing here is an
+   estimate. Paying is Stripe's live plans minus trials, as in "Free, trial
+   and paying now". */
+function drawGlance(d) {
+  const el = document.getElementById('glance');
+  if (!el) return;
+  const w = d.weekOverWeek || {}, ns = d.northStar || {}, sg = d.signups || {};
+  const trial = (d.paidFunnel && d.paidFunnel.stillInTrial) || 0;
+  const paying = Math.max(((d.billing && d.billing.activeSubscriptions) || 0) - trial, 0);
+  const mrr = d.revenue ? (d.revenue.mrr || 0) : null;
+  const num = (n) => Number(n || 0).toLocaleString();
+  const delta = (m) => {
+    if (!m) return '';
+    if (m.change === 0) return '· same as last week';
+    const pct = m.changePct === null ? (m.change > 0 ? '+' : '') + num(m.change) : (m.changePct > 0 ? '+' : '') + m.changePct + '%';
+    return `<span class="${m.change > 0 ? 'up' : 'down'}">${m.change > 0 ? '↑' : '↓'} ${pct}</span> vs last week (${num(m.prev)})`;
+  };
+  const tiles = [
+    ['👥', 'People', num(sg.total), w.newSignups ? `<span class="up">+${num(w.newSignups.now)}</span> joined this week` : 'signed up'],
+    ['💬', 'Active this week', num(w.peopleActive ? w.peopleActive.now : (d.thisWeek || {}).peopleWhoShowedUp), delta(w.peopleActive)],
+    ['✉️', 'Messages this week', num(w.messages ? w.messages.now : (d.thisWeek || {}).messages), delta(w.messages)],
+    ['🔥', 'Days showed up', num(w.daysShowedUp ? w.daysShowedUp.now : (d.thisWeek || {}).daysPeopleShowedUp), w.daysShowedUp ? delta(w.daysShowedUp) : 'this week'],
+    ['💳', 'Paying', num(paying), 'live plans in Stripe'],
+    ['⏳', 'In free trial', num(trial), 'card given, not charged yet'],
+    ['🚪', 'Cancelled', num(ns.cancellations), 'trial or plan, since launch'],
+    ['💵', 'Billing now', mrr === null ? '—' : '$' + mrr.toFixed(2), 'a month, today\'s plans', 'money'],
+  ];
+  el.innerHTML = tiles.map(([icon, k, v, n, cls]) =>
+    `<div class="gl${cls ? ' ' + cls : ''}"><div class="gl-k"><i aria-hidden="true">${icon}</i>${k}</div>` +
+    `<div class="gl-v fig">${v}</div><div class="gl-n">${n}</div></div>`).join('');
+}
+
+/* Folding on a phone: the detail cards show their title and one line until
+   tapped. On a computer everything is open. */
+function setupFolds() {
+  const phone = window.matchMedia('(max-width: 939px)');
+  const apply = () => document.querySelectorAll('.card.fold').forEach((c) => {
+    if (phone.matches && !c.classList.contains('opened')) c.classList.add('folded');
+    if (!phone.matches) c.classList.remove('folded');
+  });
+  document.querySelectorAll('.card.fold h2').forEach((h) => {
+    h.setAttribute('role', 'button');
+    h.setAttribute('tabindex', '0');
+    const toggle = () => {
+      const c = h.closest('.card');
+      if (!phone.matches) return;
+      const open = c.classList.toggle('folded') === false;
+      c.classList.toggle('opened', open);
+      h.setAttribute('aria-expanded', open ? 'true' : 'false');
+    };
+    h.addEventListener('click', toggle);
+    h.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
+  });
+  apply();
+  if (phone.addEventListener) phone.addEventListener('change', apply);
 }
 
 /* ── Sticky bar and motion (Mariam, 23 Dec 2026: "maybe make it more sticky
@@ -685,7 +812,7 @@ function addMotion(d) {
   const show = (el) => {
     if (el.classList.contains('seen')) return;
     el.classList.add('seen');
-    el.querySelectorAll('.tile .value, .chip .n').forEach(countTo);
+    el.querySelectorAll('.gl-v, .chip .n').forEach(countTo);
     io.unobserve(el);
   };
   const io = new IntersectionObserver((entries) => entries.forEach((e) => { if (e.isIntersecting) show(e.target); }), { threshold: 0.12 });
@@ -701,7 +828,7 @@ function addMotion(d) {
     });
   };
   window.addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(sweep); } }, { passive: true });
-  document.querySelectorAll('#dash > .pagekey, #dash > .tiles, #dash > .card').forEach((el) => {
+  document.querySelectorAll('#dash .pagekey, #dash .glance, #dash .card').forEach((el) => {
     if (el.style.display === 'none') return;
     el.classList.add('reveal');
     // bars rise one after another, left to right
@@ -1234,14 +1361,17 @@ function drawWho(b) {
     ? '<div class="subhead">First page they saw <span class="subnote">sign-ups from 12 Nov on</span></div>' + bdList(b.byFirstPage, null, true)
     : '';
 
+  // Each list in its own block, so on a computer the lists sit side by side
+  // in columns without one being split in two (23 Dec 2026).
+  const sec = (html) => html ? '<div class="bd-sec">' + html + '</div>' : '';
   el.innerHTML =
-    country + state +
-    '<div class="subhead">Program</div>' + bdList(b.byProgram) +
-    '<div class="subhead">Where they are in recovery</div>' + bdList(b.byStage, STAGE_ORDER) +
-    '<div class="subhead">Where they came from</div>' + sourceList(b.bySource) +
-    firstPage +
-    '<div class="subhead">How they got here</div>' + bdList(b.byChannel) +
-    '<div class="subhead">Access</div>' + bdList(b.byAccess);
+    sec(country) + sec(state) +
+    sec('<div class="subhead">Program</div>' + bdList(b.byProgram)) +
+    sec('<div class="subhead">Where they are in recovery</div>' + bdList(b.byStage, STAGE_ORDER)) +
+    sec('<div class="subhead">Where they came from</div>' + sourceList(b.bySource)) +
+    sec(firstPage) +
+    sec('<div class="subhead">How they got here</div>' + bdList(b.byChannel)) +
+    sec('<div class="subhead">Access</div>' + bdList(b.byAccess));
 }
 
 // Axis ticks are the values no column is directly labelled with, so they have to
