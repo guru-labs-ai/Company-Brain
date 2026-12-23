@@ -825,9 +825,11 @@ function drawGroups(groups) {
       return { name: codeName(g.code) + ' WhatsApp group',
                note: 'joined with the ' + codeName(g.code) + ' code' + (g.paying ? ' · ' + n(g.paying) + ' now paying' : '') };
     }
-    if (g.group === 'paid') return { name: 'Paying', note: 'have paid access now' };
+    /* Trials have paid access too, so this row is paying AND trial people;
+       the money section above splits them (23 Dec 2026). */
+    if (g.group === 'paid') return { name: 'Paying or in trial', note: 'gave a card: paying, or in the 30 day free trial' };
     if (g.group === 'beta') return { name: 'Beta testers', note: 'free access, no group code' };
-    return { name: 'No plan on record', note: 'no free or paid access saved' };
+    return { name: 'No plan now', note: 'cancelled, or signed up without a free code or a card' };
   };
   const order = { code: 0, beta: 1, paid: 2, other: 3 };
   const rows = groups
