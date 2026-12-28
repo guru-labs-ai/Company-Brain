@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-28T05:01:17Z",
+ "updated": "2026-12-28T18:45:55Z",
  "today": "2026-12-28",
  "board_url": "https://standupeightx.slack.com/lists/T071T4U984F/F0CH74LRCTY",
  "tasks": [
@@ -273,7 +273,7 @@
    "id": "Rec0CTLP6NRAN",
    "task": "Subscriptions spreadsheet: monthly update",
    "product": "Operations",
-   "status": "to_do",
+   "status": "done",
    "type": "admin",
    "urgent": false,
    "owner": [
@@ -281,8 +281,8 @@
    ],
    "created": "2026-12-17",
    "due": "2027-01-16",
-   "done_on": null,
-   "week_of": null,
+   "done_on": "2026-12-28",
+   "week_of": "2026-12-28",
    "when": "later",
    "carried": 0,
    "hours": null,
@@ -327,8 +327,8 @@
    "approved": null
   },
   {
-   "id": "Rec0CNC79SNCT",
-   "task": "Fathom: Zoom recordings + move to 1 seat",
+   "id": "Rec0D086AHE07",
+   "task": "Subscriptions spreadsheet: monthly update",
    "product": "Operations",
    "status": "to_do",
    "type": "admin",
@@ -336,10 +336,29 @@
    "owner": [
     "Ambar W"
    ],
-   "created": "2026-12-01",
-   "due": null,
+   "created": "2026-12-28",
+   "due": "2027-02-16",
    "done_on": null,
    "week_of": null,
+   "when": "later",
+   "carried": 0,
+   "hours": null,
+   "approved": null
+  },
+  {
+   "id": "Rec0CNC79SNCT",
+   "task": "Fathom: Zoom recordings + move to 1 seat",
+   "product": "Operations",
+   "status": "done",
+   "type": "admin",
+   "urgent": false,
+   "owner": [
+    "Ambar W"
+   ],
+   "created": "2026-12-01",
+   "due": null,
+   "done_on": "2026-12-28",
+   "week_of": "2026-12-28",
    "when": "later",
    "carried": 0,
    "hours": 1,
@@ -1053,7 +1072,7 @@
    "id": "Rec0CKD49SE5Q",
    "task": "mattcrowe.com funnel in GHL for Richard's team",
    "product": "Rebuild",
-   "status": "blocked",
+   "status": "done",
    "type": "build",
    "urgent": false,
    "owner": [
@@ -1061,8 +1080,8 @@
    ],
    "created": "2026-11-19",
    "due": null,
-   "done_on": null,
-   "week_of": null,
+   "done_on": "2026-12-28",
+   "week_of": "2026-12-28",
    "when": "later",
    "carried": 0,
    "hours": 1,
@@ -1100,8 +1119,8 @@
    "created": "2026-12-01",
    "due": "2026-12-31",
    "done_on": null,
-   "week_of": "2026-12-28",
-   "when": "this_week",
+   "week_of": null,
+   "when": "later",
    "carried": 0,
    "hours": 4,
    "approved": null
@@ -1138,8 +1157,8 @@
    "created": "2026-11-19",
    "due": "2026-12-31",
    "done_on": null,
-   "week_of": "2026-12-28",
-   "when": "this_week",
+   "week_of": "2027-01-04",
+   "when": "next_week",
    "carried": 4,
    "hours": 1.5,
    "approved": null
