@@ -1675,11 +1675,6 @@
  ],
  "runs": [
   {
-   "at": "2026-12-21T20:11:09Z",
-   "messages": 0,
-   "usage": null
-  },
-  {
    "at": "2026-12-21T23:16:00Z",
    "messages": 0,
    "usage": null
@@ -1828,10 +1823,15 @@
    "at": "2026-12-28T11:16:02Z",
    "messages": 0,
    "usage": null
+  },
+  {
+   "at": "2026-12-28T21:27:22Z",
+   "messages": 0,
+   "usage": null
   }
  ],
- "read_until": 1798456559.361251,
- "updated": "2026-12-28T11:16:02Z",
+ "read_until": 1798493239.966565,
+ "updated": "2026-12-28T21:27:22Z",
  "channels": {
   "read": [
    "conscious-labs",
