@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-30T17:31:31Z",
- "today": "2026-12-30",
+ "updated": "2026-12-31T07:31:11Z",
+ "today": "2026-12-31",
  "board_url": "https://standupeightx.slack.com/lists/T071T4U984F/F0CH74LRCTY",
  "tasks": [
   {
@@ -361,7 +361,7 @@
    "week_of": null,
    "when": "later",
    "carried": 0,
-   "hours": null,
+   "hours": 3,
    "approved": null
   },
   {
