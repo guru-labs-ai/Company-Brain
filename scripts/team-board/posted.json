@@ -2,7 +2,7 @@
  "blocked_seen": [
   "Rec0CKD49A67L"
  ],
- "friday": "2026-12-25",
+ "friday": "2027-01-01",
  "monday": "2026-12-28",
  "morning": "2027-01-01",
  "paused": [
@@ -455,12 +455,14 @@
   }
  },
  "reported": [
+  "Rec0CKD49SE5Q",
   "Rec0CL6GN3YG6",
   "Rec0CMDGNEU6P",
   "Rec0CMJ3X49JL",
   "Rec0CN0Q3P0VB",
   "Rec0CNC79CL3V",
   "Rec0CNC79GZFD",
+  "Rec0CNC79SNCT",
   "Rec0CND5FDEMT",
   "Rec0CND5FGQCV",
   "Rec0CNGDTALQN",
@@ -474,7 +476,9 @@
   "Rec0CPFMB7FTP",
   "Rec0CPK1GM02J",
   "Rec0CQFBF1BNU",
-  "Rec0CSYR13Z09"
+  "Rec0CSYR13Z09",
+  "Rec0CTLP6NRAN",
+  "Rec0D086AHE07"
  ],
  "rolled": "2026-12-28",
  "waiting": []
